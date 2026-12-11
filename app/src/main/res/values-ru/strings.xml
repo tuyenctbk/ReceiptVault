@@ -1,0 +1,280 @@
+<resources>
+    <!-- Brand & Navigation -->
+    <string name="app_name">ReceiptVault</string>
+    <string name="tagline">Защита возвратов и гарантий</string>
+    <string name="nav_vault">Сейф</string>
+    <string name="nav_capture">Скан</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="cd_back">Назад</string>
+    <string name="cd_app_icon">Значок ReceiptVault</string>
+
+    <!-- Filters, Categories & Theme -->
+    <string name="filter_active">Активные</string>
+    <string name="filter_return_soon">Скоро возврат</string>
+    <string name="filter_warranties">Гарантии</string>
+    <string name="filter_queued">Очередь ИИ</string>
+    <string name="filter_archived">Архив</string>
+
+    <string name="cat_electronics">Электроника</string>
+    <string name="cat_appliances">Техника</string>
+    <string name="cat_computing">Компьютеры</string>
+    <string name="cat_audio">Аудио</string>
+    <string name="cat_home">Дом</string>
+    <string name="cat_apparel">Одежда</string>
+    <string name="cat_tools">Инструменты</string>
+    <string name="cat_health_fsa">Здоровье</string>
+    <string name="cat_general">Другое</string>
+
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+
+    <!-- Vault Home -->
+    <string name="metric_protected">Защищено</string>
+    <string name="metric_active">Активных</string>
+    <string name="metric_alerts">Напоминания</string>
+    <string name="supporter_short">Меценат</string>
+    <string name="supporter_badge_label">Активный меценат</string>
+    <string name="status_queued_banner">%1$d в очереди на ИИ</string>
+    <string name="status_saved_locally_queued">Сохранено • В очереди ИИ</string>
+    <string name="search_placeholder">Магазин, товар или серийный №</string>
+    <string name="cd_clear_search">Очистить поиск</string>
+    <string name="return_closed">Закрыт</string>
+    <string name="return_today">Возврат сегодня</string>
+    <string name="return_days_short">Возврат %1$dд</string>
+    <string name="warranty_months_short">Гарантия %1$dм</string>
+    <string name="warranty_days_short">Гарантия %1$dд</string>
+    <string name="empty_no_match_title">Чеки не найдены</string>
+    <string name="empty_no_match_body">Измените фильтр или очистите поиск.</string>
+    <string name="empty_vault_title">Защитите первую покупку</string>
+    <string name="empty_vault_body">Сканируйте чеки или импортируйте скриншоты. Напоминания предупредят до конца срока возврата.</string>
+    <string name="action_scan_receipt">Сканировать чек</string>
+
+    <!-- Onboarding -->
+    <string name="onboard_skip">Пропустить</string>
+    <string name="onboard_step_counter">Шаг %1$d из %2$d</string>
+    <string name="onboard_continue">Далее</string>
+    <string name="onboard_enter_vault">Открыть сейф</string>
+    <string name="cd_prev_slide">Предыдущий слайд</string>
+
+    <string name="onboard_1_eyebrow">БЫСТРЫЙ СКАН</string>
+    <string name="onboard_1_title">Сохраните, пока чек не выцвел</string>
+    <string name="onboard_1_sub">Снимайте бумажные чеки, добавляйте скриншоты или делитесь письмами.</string>
+    <string name="onboard_1_feat_1">Локальный OCR</string>
+    <string name="onboard_1_feat_2">Умный ИИ</string>
+    <string name="onboard_1_feat_3">Быстрый ввод</string>
+
+    <string name="onboard_2_eyebrow">КОНТРОЛЬ СРОКОВ</string>
+    <string name="onboard_2_title">Не пропускайте сроки</string>
+    <string name="onboard_2_sub">Отслеживайте даты возврата и гарантию с ранними уведомлениями.</string>
+    <string name="onboard_2_feat_1">Уведомления</string>
+    <string name="onboard_2_feat_2">Календарь</string>
+    <string name="onboard_2_feat_3">Фото чеков</string>
+
+    <string name="onboard_3_eyebrow">ОФЛАЙН-СЕЙФ</string>
+    <string name="onboard_3_title">Личный сейф без привязки</string>
+    <string name="onboard_3_sub">Чеки хранятся на устройстве. Экспорт в CSV и черновики претензий в любой момент.</string>
+    <string name="onboard_3_feat_1">100% локально</string>
+    <string name="onboard_3_feat_2">Претензии</string>
+    <string name="onboard_3_feat_3">Экспорт CSV</string>
+
+    <string name="onboard_prefs_title">Быстрые настройки</string>
+    <string name="pref_currency">Валюта</string>
+    <string name="pref_alert_lead">Напомнить заранее</string>
+    <string name="lead_days_chip">За %1$dд</string>
+
+    <!-- Capture & Review -->
+    <string name="capture_title">Скан и импорт</string>
+    <string name="capture_subtitle">Сканируйте чеки, импортируйте скриншоты или введите вручную.</string>
+    <string name="capture_scanner_title">Сканер документов</string>
+    <string name="capture_scanner_sub">Автообрезка чеков и чтение QR-кодов.</string>
+    <string name="capture_photo_title">Импорт фото</string>
+    <string name="capture_photo_sub">Приватный выбор скриншотов.</string>
+    <string name="capture_manual_title">Вручную</string>
+    <string name="capture_manual_sub">Быстрый ввод с правилами магазинов.</string>
+    <string name="capture_paste_title">Вставить е-чек</string>
+    <string name="capture_paste_sub">Вставьте текст заказа или отправьте в ReceiptVault.</string>
+    <string name="capture_paste_label">Текст заказа</string>
+    <string name="capture_paste_placeholder">Магазин, товар, сумма, дата...</string>
+    <string name="action_extract">Распознать</string>
+    <string name="processing_ocr_note">Сначала локальный OCR и QR.</string>
+    <string name="error_process_title">Ошибка обработки фото</string>
+    <string name="action_enter_manually">Ввести вручную</string>
+
+    <string name="tap_to_fill_label">Нажмите для заполнения из OCR</string>
+    <string name="field_store">Магазин</string>
+    <string name="field_item">Товар</string>
+    <string name="field_total">Сумма (%1$s)</string>
+    <string name="field_serial_opt">Серийный № / IMEI</string>
+    <string name="field_purchase_date">Дата покупки</string>
+    <string name="action_change">Изменить</string>
+    <string name="field_category">Категория</string>
+    <string name="field_return_window">Срок возврата</string>
+    <string name="chip_no_return">Нет</string>
+    <string name="chip_days">%1$dд</string>
+    <string name="chip_months">%1$dм</string>
+    <string name="chip_years">%1$dг</string>
+    <string name="return_deadline_preview">До %1$s • Напомнить за %2$dд</string>
+    <string name="field_warranty">Гарантия</string>
+    <string name="warranty_covers_preview">Действует до %1$s</string>
+    <string name="field_notes">Заметки</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_save_vault">Сохранить</string>
+    <string name="action_set_date">Готово</string>
+    <string name="status_verified">Подтверждено</string>
+    <string name="status_estimated">Примерно</string>
+    <string name="status_estimated_tap">Примерно • Нажмите</string>
+    <string name="saved_title">Сохранено в сейф</string>
+    <string name="saved_alert_armed">Напоминание за %1$dд до %2$s.</string>
+    <string name="action_calendar">Календарь</string>
+    <string name="action_open_receipt">Открыть</string>
+    <string name="action_scan_another">Ещё скан</string>
+
+    <!-- Receipt Detail -->
+    <string name="detail_not_found">Чек не найден</string>
+    <string name="detail_back_vault">Назад в сейф</string>
+    <string name="cd_edit_receipt">Изменить</string>
+    <string name="cd_archive">В архив</string>
+    <string name="cd_restore">Восстановить</string>
+    <string name="cd_delete">Удалить</string>
+    <string name="cd_close">Закрыть</string>
+    <string name="detail_add_photo">Добавить фото</string>
+    <string name="detail_attach_photo">Прикрепить фото</string>
+    <string name="detail_purchased_meta">%1$s • %2$s</string>
+    <string name="detail_serial_line">Серийный №: %1$s</string>
+    <string name="detail_engine_line">Источник: %1$s</string>
+    <string name="detail_deadlines_title">Сроки</string>
+    <string name="detail_no_return">Без возврата</string>
+    <string name="detail_closes_today">Сегодня</string>
+    <string name="detail_days_left">Осталось %1$dд</string>
+    <string name="detail_expired">Истёк</string>
+    <string name="action_add_calendar">В календарь</string>
+    <string name="detail_alert_on">Напоминание за %1$dд</string>
+    <string name="detail_alert_off">Напоминания выкл.</string>
+    <string name="action_find_store">Найти магазин</string>
+    <string name="action_draft_claim">Заявка по гарантии</string>
+    <string name="detail_qr_title">QR / Штрихкод</string>
+    <string name="dialog_delete_title">Удалить чек?</string>
+    <string name="dialog_delete_body">Удалить %1$s навсегда?</string>
+    <string name="action_delete">Удалить</string>
+    <string name="claim_sheet_title">Гарантийная заявка</string>
+    <string name="claim_issue_label">Опишите проблему</string>
+    <string name="claim_default_issue">Неисправность в гарантийный период.</string>
+    <string name="claim_drafting">Создание...</string>
+    <string name="claim_generate">Создать письмо</string>
+    <string name="action_copy">Копировать</string>
+    <string name="action_share">Поделиться</string>
+    <string name="claim_share_subject">Гарантийная заявка — %1$s</string>
+    <string name="edit_sheet_title">Редактировать чек</string>
+    <string name="action_save_changes">Сохранить</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="action_support_dev">Поддержать разработку</string>
+    <string name="settings_support_sub">Офлайн и без рекламы.</string>
+    <string name="settings_support_cta">Центр поддержки</string>
+    <string name="settings_ai_title">Умное распознавание</string>
+    <string name="settings_eco_title">Сначала локально (Эко)</string>
+    <string name="settings_eco_sub">Распознавать на устройстве до облачного ИИ.</string>
+    <string name="settings_sim_quota_title">Тест офлайн-очереди ИИ</string>
+    <string name="settings_sim_quota_sub">Проверка фоновой синхронизации ИИ.</string>
+    <string name="settings_queued_count">%1$d в очереди ИИ</string>
+    <string name="action_process">Обработать</string>
+    <string name="settings_appearance">Тема</string>
+    <string name="action_export_csv">Экспорт CSV</string>
+    <string name="action_replay_tour">Обзор приложения</string>
+    <string name="action_share_app">Поделиться</string>
+    <string name="action_rate_app">Оценить</string>
+    <string name="csv_export_title">Экспорт ReceiptVault CSV</string>
+
+    <!-- Support Development -->
+    <string name="support_hero_supporter">Спасибо за поддержку!</string>
+    <string name="support_hero_title">Независимое и без рекламы</string>
+    <string name="support_hero_sub">Приватно, офлайн и без подписок.</string>
+    <string name="support_vault_stats">%1$d чеков • %2$d сохранений</string>
+    <string name="support_btn_paypal">Поддержать через PayPal</string>
+    <string name="support_btn_kofi">Поддержать на Ko-fi</string>
+    <string name="support_paypal_title">PayPal и QR</string>
+    <string name="support_paypal_sub">Нажмите или отсканируйте QR.</string>
+    <string name="support_any_amount">Другая</string>
+    <string name="support_custom_amount_label">Сумма (USD)</string>
+    <string name="support_open_paypal">Открыть PayPal</string>
+    <string name="support_kofi_title">Чаевые Ko-fi</string>
+    <string name="support_kofi_sub">Быстрый перевод без аккаунта.</string>
+    <string name="support_open_kofi">Открыть Ko-fi</string>
+    <string name="support_play_title">Чаевые Google Play</string>
+    <string name="support_play_sub">Разовая поддержка в приложении.</string>
+    <string name="support_play_checking">Проверка Google Play...</string>
+    <string name="support_play_verified">Платёж подтверждён — статус открыт!</string>
+    <string name="support_badge_enabled">Значок мецената активен</string>
+    <string name="support_badge_thanks">Спасибо за поддержку ReceiptVault!</string>
+    <string name="support_honor_title">Поддержали через PayPal или Ko-fi?</string>
+    <string name="support_honor_sub">Активируйте значок мецената.</string>
+    <string name="support_activate_badge">Активировать</string>
+    <string name="support_home_banner_title">Нравится ReceiptVault?</string>
+    <string name="support_home_banner_sub">Поддержите независимую разработку.</string>
+    <string name="support_milestone_title">Защищено чеков: %1$d!</string>
+    <string name="support_postop_sub">Угостите разработчика кофе, если приложение помогло.</string>
+    <string name="action_support_short">Поддержать</string>
+
+    <!-- Auto Suggestions (Update / Rate / Share) -->
+    <string name="prompt_update_title">Доступно обновление</string>
+    <string name="prompt_update_body">Вышла версия ReceiptVault %1$s с улучшениями.</string>
+    <string name="prompt_rate_title">Нравится ReceiptVault?</string>
+    <string name="prompt_rate_body">Короткая оценка в Google Play помогает разработке.</string>
+    <string name="prompt_share_title">Поделиться ReceiptVault</string>
+    <string name="prompt_share_body">Знакомые теряют чеки? Порекомендуйте им ReceiptVault.</string>
+    <string name="action_update">Обновить</string>
+    <string name="action_rate">Оценить</string>
+    <string name="action_later">Позже</string>
+    <string name="action_dont_ask_again">Не напоминать</string>
+    <string name="share_app_subject">ReceiptVault</string>
+    <string name="share_app_message">Храните чеки, сроки возврата и гарантии офлайн в ReceiptVault: %1$s</string>
+
+    <!-- Status, Toasts & Notifications -->
+    <string name="processing_ocr">Сканирование OCR и QR...</string>
+    <string name="processing_text">Разбор текста...</string>
+    <string name="error_read_image">Не удалось прочитать фото.</string>
+    <string name="error_parse_text">Не удалось разобрать текст.</string>
+    <string name="banner_manual">Ручной ввод • выберите быстрые правила</string>
+    <string name="banner_local_eco">Распознано локально • без квоты ИИ</string>
+    <string name="banner_ai_done">Распознано с помощью ИИ</string>
+    <string name="banner_ai_queued">Сохранено • В очереди ИИ</string>
+    <string name="banner_local_fallback">Сохранено через локальный OCR</string>
+    <string name="banner_text_imported">Текст импортирован • проверьте поля</string>
+    <string name="default_store_name">Магазин</string>
+    <string name="default_item_title">Покупка</string>
+    <string name="toast_no_page">Чек не снят.</string>
+    <string name="toast_scanner_fallback">Сканер недоступен — выбор фото.</string>
+    <string name="toast_no_calendar_app">Календарь не найден.</string>
+    <string name="toast_no_deadline">Срок не задан.</string>
+    <string name="toast_no_maps_app">Карты не найдены.</string>
+    <string name="toast_notif_denied">Уведомления отключены — используйте календарь.</string>
+    <string name="toast_claim_copied">Заявка скопирована</string>
+    <string name="toast_opening_link">Открытие %1$s...</string>
+    <string name="toast_link_copied">Ссылка %1$s скопирована</string>
+    <string name="toast_invalid_link">Неверная ссылка заблокирована</string>
+    <string name="toast_updated">Обновлено</string>
+    <string name="toast_archived">В архиве</string>
+    <string name="toast_restored">Восстановлено</string>
+    <string name="toast_alerts_on">Напоминания включены</string>
+    <string name="toast_alerts_off">Напоминания на паузе</string>
+    <string name="toast_photo_added">Фото добавлено</string>
+    <string name="toast_deleted">Удалено</string>
+    <string name="toast_claim_failed">Не удалось создать заявку</string>
+    <string name="toast_ai_scheduled">В очереди ИИ: %1$d</string>
+    <string name="toast_ai_empty">Очередь ИИ пуста</string>
+    <string name="toast_export_failed">Ошибка экспорта</string>
+    <string name="toast_supporter_unlocked">Значок мецената открыт!</string>
+    <string name="notification_channel_deadlines_name">Сроки возврата и гарантии</string>
+    <string name="notification_channel_deadlines_desc">Напоминания перед окончанием сроков</string>
+    <string name="notification_channel_ai_name">Очередь ИИ</string>
+    <string name="notification_channel_ai_desc">Статус фоновой обработки чеков</string>
+    <string name="notif_ai_done_title">Обработка ИИ завершена</string>
+    <string name="notif_ai_done_body">Обновлено чеков с гарантией: %1$d.</string>
+    <string name="notif_return_today">Возврат до сегодня: %1$s</string>
+    <string name="notif_return_days">Возврат через %1$dд: %2$s</string>
+    <string name="notif_return_body">%1$s (%2$s) — Откройте чек.</string>
+    <string name="calendar_return_title">Срок возврата: %1$s (%2$s)</string>
+    <string name="calendar_warranty_title">Конец гарантии: %1$s (%2$s)</string>
+</resources>

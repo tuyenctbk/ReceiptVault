@@ -1,0 +1,280 @@
+<resources>
+    <!-- Brand & Navigation -->
+    <string name="app_name">ReceiptVault</string>
+    <string name="tagline">返品・保証ガード</string>
+    <string name="nav_vault">保管庫</string>
+    <string name="nav_capture">スキャン</string>
+    <string name="nav_settings">設定</string>
+    <string name="cd_back">戻る</string>
+    <string name="cd_app_icon">ReceiptVault アイコン</string>
+
+    <!-- Filters, Categories & Theme -->
+    <string name="filter_active">有効</string>
+    <string name="filter_return_soon">返品間近</string>
+    <string name="filter_warranties">保証</string>
+    <string name="filter_queued">AI待機</string>
+    <string name="filter_archived">アーカイブ</string>
+
+    <string name="cat_electronics">電子機器</string>
+    <string name="cat_appliances">家電</string>
+    <string name="cat_computing">PC周辺</string>
+    <string name="cat_audio">オーディオ</string>
+    <string name="cat_home">ホーム</string>
+    <string name="cat_apparel">衣類</string>
+    <string name="cat_tools">工具</string>
+    <string name="cat_health_fsa">健康・医療</string>
+    <string name="cat_general">その他</string>
+
+    <string name="theme_system">システム</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+
+    <!-- Vault Home -->
+    <string name="metric_protected">保護中</string>
+    <string name="metric_active">有効</string>
+    <string name="metric_alerts">通知</string>
+    <string name="supporter_short">サポーター</string>
+    <string name="supporter_badge_label">サポーター</string>
+    <string name="status_queued_banner">AI処理待ち %1$d件</string>
+    <string name="status_saved_locally_queued">端末保存済み • AI待機中</string>
+    <string name="search_placeholder">店舗、商品名、シリアル番号で検索</string>
+    <string name="cd_clear_search">検索をクリア</string>
+    <string name="return_closed">期限終了</string>
+    <string name="return_today">本日返品期限</string>
+    <string name="return_days_short">返品あと%1$d日</string>
+    <string name="warranty_months_short">保証あと%1$dヶ月</string>
+    <string name="warranty_days_short">保証あと%1$d日</string>
+    <string name="empty_no_match_title">一致するレシートがありません</string>
+    <string name="empty_no_match_body">フィルタ変更か検索クリアをお試しください。</string>
+    <string name="empty_vault_title">最初の購入を保護しましょう</string>
+    <string name="empty_vault_body">レシートをスキャンまたはスクショを取込。返品期限前に通知します。</string>
+    <string name="action_scan_receipt">レシートをスキャン</string>
+
+    <!-- Onboarding -->
+    <string name="onboard_skip">スキップ</string>
+    <string name="onboard_step_counter">ステップ %1$d / %2$d</string>
+    <string name="onboard_continue">次へ</string>
+    <string name="onboard_enter_vault">保管庫を開く</string>
+    <string name="cd_prev_slide">前のスライド</string>
+
+    <string name="onboard_1_eyebrow">即時スキャン</string>
+    <string name="onboard_1_title">印字が消える前に保存</string>
+    <string name="onboard_1_sub">紙レシート撮影、スクショ取込、注文メール共有に対応。</string>
+    <string name="onboard_1_feat_1">端末OCR</string>
+    <string name="onboard_1_feat_2">スマートAI</string>
+    <string name="onboard_1_feat_3">タップ入力</string>
+
+    <string name="onboard_2_eyebrow">期限ガード</string>
+    <string name="onboard_2_title">期限を見逃さない</string>
+    <string name="onboard_2_sub">返品日と保証期間を事前アラートで管理します。</string>
+    <string name="onboard_2_feat_1">期限通知</string>
+    <string name="onboard_2_feat_2">カレンダー連携</string>
+    <string name="onboard_2_feat_3">証拠写真</string>
+
+    <string name="onboard_3_eyebrow">オフライン設計</string>
+    <string name="onboard_3_title">端末完結・ロックインなし</string>
+    <string name="onboard_3_sub">レシートは端末内に保存。CSV出力や保証請求文作成も自在です。</string>
+    <string name="onboard_3_feat_1">100%ローカル</string>
+    <string name="onboard_3_feat_2">請求文作成</string>
+    <string name="onboard_3_feat_3">CSV出力</string>
+
+    <string name="onboard_prefs_title">初期設定</string>
+    <string name="pref_currency">通貨</string>
+    <string name="pref_alert_lead">事前通知</string>
+    <string name="lead_days_chip">%1$d日前</string>
+
+    <!-- Capture & Review -->
+    <string name="capture_title">スキャンと取込</string>
+    <string name="capture_subtitle">紙レシート撮影、スクショ取込、または手動入力。</string>
+    <string name="capture_scanner_title">ドキュメントスキャナー</string>
+    <string name="capture_scanner_sub">自動トリミングとQR読み取り。</string>
+    <string name="capture_photo_title">写真を取込</string>
+    <string name="capture_photo_sub">スクショを安全に選択。</string>
+    <string name="capture_manual_title">手動入力</string>
+    <string name="capture_manual_sub">店舗ルールで素早く登録。</string>
+    <string name="capture_paste_title">電子レシート貼付</string>
+    <string name="capture_paste_sub">注文文を貼付または共有で取込。</string>
+    <string name="capture_paste_label">注文テキスト</string>
+    <string name="capture_paste_placeholder">店舗、商品名、合計、日付...</string>
+    <string name="action_extract">抽出</string>
+    <string name="processing_ocr_note">先に端末内OCRとQRを実行します。</string>
+    <string name="error_process_title">画像を処理できませんでした</string>
+    <string name="action_enter_manually">手動で入力</string>
+
+    <string name="tap_to_fill_label">タップしてOCRから入力</string>
+    <string name="field_store">店舗</string>
+    <string name="field_item">商品名</string>
+    <string name="field_total">合計 (%1$s)</string>
+    <string name="field_serial_opt">シリアル / IMEI</string>
+    <string name="field_purchase_date">購入日</string>
+    <string name="action_change">変更</string>
+    <string name="field_category">カテゴリ</string>
+    <string name="field_return_window">返品期間</string>
+    <string name="chip_no_return">なし</string>
+    <string name="chip_days">%1$d日</string>
+    <string name="chip_months">%1$dヶ月</string>
+    <string name="chip_years">%1$d年</string>
+    <string name="return_deadline_preview">期限 %1$s • %2$d日前通知</string>
+    <string name="field_warranty">保証</string>
+    <string name="warranty_covers_preview">%1$sまで保証</string>
+    <string name="field_notes">メモ</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_save_vault">保存</string>
+    <string name="action_set_date">設定</string>
+    <string name="status_verified">確認済み</string>
+    <string name="status_estimated">推定</string>
+    <string name="status_estimated_tap">推定 • タップ</string>
+    <string name="saved_title">保管庫に保存しました</string>
+    <string name="saved_alert_armed">%2$sの%1$d日前に通知設定済み。</string>
+    <string name="action_calendar">カレンダー</string>
+    <string name="action_open_receipt">開く</string>
+    <string name="action_scan_another">続けてスキャン</string>
+
+    <!-- Receipt Detail -->
+    <string name="detail_not_found">レシートが見つかりません</string>
+    <string name="detail_back_vault">保管庫へ戻る</string>
+    <string name="cd_edit_receipt">編集</string>
+    <string name="cd_archive">アーカイブ</string>
+    <string name="cd_restore">復元</string>
+    <string name="cd_delete">削除</string>
+    <string name="cd_close">閉じる</string>
+    <string name="detail_add_photo">写真を追加</string>
+    <string name="detail_attach_photo">写真を添付</string>
+    <string name="detail_purchased_meta">%1$s • %2$s</string>
+    <string name="detail_serial_line">シリアル: %1$s</string>
+    <string name="detail_engine_line">抽出元: %1$s</string>
+    <string name="detail_deadlines_title">期限</string>
+    <string name="detail_no_return">返品期間なし</string>
+    <string name="detail_closes_today">本日終了</string>
+    <string name="detail_days_left">残り%1$d日</string>
+    <string name="detail_expired">期限切れ</string>
+    <string name="action_add_calendar">カレンダーに追加</string>
+    <string name="detail_alert_on">%1$d日前通知</string>
+    <string name="detail_alert_off">通知オフ</string>
+    <string name="action_find_store">店舗を探す</string>
+    <string name="action_draft_claim">保証請求を作成</string>
+    <string name="detail_qr_title">QR / バーコード</string>
+    <string name="dialog_delete_title">レシートを削除しますか？</string>
+    <string name="dialog_delete_body">%1$sを完全に削除しますか？</string>
+    <string name="action_delete">削除</string>
+    <string name="claim_sheet_title">保証請求メール</string>
+    <string name="claim_issue_label">不具合内容</string>
+    <string name="claim_default_issue">保証期間内のハードウェア不具合。</string>
+    <string name="claim_drafting">作成中...</string>
+    <string name="claim_generate">メールを作成</string>
+    <string name="action_copy">コピー</string>
+    <string name="action_share">共有</string>
+    <string name="claim_share_subject">保証請求 — %1$s</string>
+    <string name="edit_sheet_title">レシートを編集</string>
+    <string name="action_save_changes">保存</string>
+
+    <!-- Settings -->
+    <string name="settings_title">設定</string>
+    <string name="action_support_dev">開発を支援</string>
+    <string name="settings_support_sub">オフライン設計・広告なし。</string>
+    <string name="settings_support_cta">支援ページを開く</string>
+    <string name="settings_ai_title">スマート抽出</string>
+    <string name="settings_eco_title">端末優先（エコ）</string>
+    <string name="settings_eco_sub">クラウドAIの前に端末内で抽出します。</string>
+    <string name="settings_sim_quota_title">オフラインAI待機テスト</string>
+    <string name="settings_sim_quota_sub">バックグラウンド同期をテストします。</string>
+    <string name="settings_queued_count">AI処理待ち %1$d件</string>
+    <string name="action_process">処理</string>
+    <string name="settings_appearance">テーマ</string>
+    <string name="action_export_csv">CSV出力</string>
+    <string name="action_replay_tour">使い方ガイド</string>
+    <string name="action_share_app">アプリを共有</string>
+    <string name="action_rate_app">アプリを評価</string>
+    <string name="csv_export_title">ReceiptVault CSV出力</string>
+
+    <!-- Support Development -->
+    <string name="support_hero_supporter">ご支援ありがとうございます！</string>
+    <string name="support_hero_title">個人開発・広告なし</string>
+    <string name="support_hero_sub">プライバシー重視、課金壁なし。</string>
+    <string name="support_vault_stats">%1$d件のレシート • %2$d回保存</string>
+    <string name="support_btn_paypal">PayPalで支援</string>
+    <string name="support_btn_kofi">Ko-fiで支援</string>
+    <string name="support_paypal_title">PayPal &amp; QR</string>
+    <string name="support_paypal_sub">タップまたはQR読取で送金。</string>
+    <string name="support_any_amount">自由額</string>
+    <string name="support_custom_amount_label">金額 (USD)</string>
+    <string name="support_open_paypal">PayPalを開く</string>
+    <string name="support_kofi_title">Ko-fi チップ</string>
+    <string name="support_kofi_sub">アカウント不要で簡単支援。</string>
+    <string name="support_open_kofi">Ko-fiを開く</string>
+    <string name="support_play_title">Google Play チップ</string>
+    <string name="support_play_sub">アプリ内での1回限り支援。</string>
+    <string name="support_play_checking">Google Playを確認中...</string>
+    <string name="support_play_verified">支援を確認しました！バッジ解放！</string>
+    <string name="support_badge_enabled">サポーターバッジ有効</string>
+    <string name="support_badge_thanks">ReceiptVaultのご支援に感謝します！</string>
+    <string name="support_honor_title">PayPalまたはKo-fiで支援済みですか？</string>
+    <string name="support_honor_sub">サポーターバッジを有効化できます。</string>
+    <string name="support_activate_badge">バッジを有効化</string>
+    <string name="support_home_banner_title">ReceiptVaultはお役に立っていますか？</string>
+    <string name="support_home_banner_sub">広告なしの個人開発を支援できます。</string>
+    <string name="support_milestone_title">%1$d件のレシートを保護しました！</string>
+    <string name="support_postop_sub">お役に立てたら開発者にコーヒー1杯いかがですか。</string>
+    <string name="action_support_short">支援する</string>
+
+    <!-- Auto Suggestions (Update / Rate / Share) -->
+    <string name="prompt_update_title">アップデートがあります</string>
+    <string name="prompt_update_body">改善と修正を含むReceiptVault %1$sが利用可能です。</string>
+    <string name="prompt_rate_title">ReceiptVaultは便利ですか？</string>
+    <string name="prompt_rate_body">Playストアでの評価が個人開発の励みになります。</string>
+    <string name="prompt_share_title">ReceiptVaultを共有</string>
+    <string name="prompt_share_body">レシート管理でお困りの方にReceiptVaultを紹介しませんか。</string>
+    <string name="action_update">更新</string>
+    <string name="action_rate">評価</string>
+    <string name="action_later">あとで</string>
+    <string name="action_dont_ask_again">今後表示しない</string>
+    <string name="share_app_subject">ReceiptVault</string>
+    <string name="share_app_message">レシートや返品・保証期限をオフライン管理できるReceiptVault: %1$s</string>
+
+    <!-- Status, Toasts & Notifications -->
+    <string name="processing_ocr">OCRとQRをスキャン中...</string>
+    <string name="processing_text">テキストを解析中...</string>
+    <string name="error_read_image">画像を読み込めませんでした。</string>
+    <string name="error_parse_text">テキストを解析できませんでした。</string>
+    <string name="banner_manual">手動入力 • チップで素早く設定</string>
+    <string name="banner_local_eco">端末で抽出済み • AI枠未使用</string>
+    <string name="banner_ai_done">スマートAIで抽出しました</string>
+    <string name="banner_ai_queued">端末保存済み • AI待機中</string>
+    <string name="banner_local_fallback">端末OCRで保存しました</string>
+    <string name="banner_text_imported">テキスト取込済み • 内容を確認</string>
+    <string name="default_store_name">店舗</string>
+    <string name="default_item_title">購入品</string>
+    <string name="toast_no_page">レシートが撮影されませんでした。</string>
+    <string name="toast_scanner_fallback">スキャナー不可 — 写真選択を開きます。</string>
+    <string name="toast_no_calendar_app">カレンダーアプリが見つかりません。</string>
+    <string name="toast_no_deadline">期限が未設定です。</string>
+    <string name="toast_no_maps_app">マップアプリが見つかりません。</string>
+    <string name="toast_notif_denied">通知が拒否されました — カレンダー連携をご利用ください。</string>
+    <string name="toast_claim_copied">請求文をコピーしました</string>
+    <string name="toast_opening_link">%1$sを開いています...</string>
+    <string name="toast_link_copied">%1$sリンクをコピーしました</string>
+    <string name="toast_invalid_link">無効なリンクをブロックしました</string>
+    <string name="toast_updated">更新しました</string>
+    <string name="toast_archived">アーカイブしました</string>
+    <string name="toast_restored">復元しました</string>
+    <string name="toast_alerts_on">通知オン</string>
+    <string name="toast_alerts_off">通知一時停止</string>
+    <string name="toast_photo_added">写真を追加しました</string>
+    <string name="toast_deleted">削除しました</string>
+    <string name="toast_claim_failed">請求文を作成できませんでした</string>
+    <string name="toast_ai_scheduled">%1$d件をAI待機に登録</string>
+    <string name="toast_ai_empty">AI待機リストは空です</string>
+    <string name="toast_export_failed">出力に失敗しました</string>
+    <string name="toast_supporter_unlocked">サポーターバッジを解放しました！</string>
+    <string name="notification_channel_deadlines_name">返品・保証アラート</string>
+    <string name="notification_channel_deadlines_desc">返品・保証期限前の通知</string>
+    <string name="notification_channel_ai_name">AI処理キュー</string>
+    <string name="notification_channel_ai_desc">待機レシートの完了通知</string>
+    <string name="notif_ai_done_title">AI処理が完了しました</string>
+    <string name="notif_ai_done_body">%1$d件のレシートに保証情報を反映しました。</string>
+    <string name="notif_return_today">本日返品期限: %1$s</string>
+    <string name="notif_return_days">返品期限まであと%1$d日: %2$s</string>
+    <string name="notif_return_body">%1$s (%2$s) — タップしてレシートを確認。</string>
+    <string name="calendar_return_title">返品期限: %1$s (%2$s)</string>
+    <string name="calendar_warranty_title">保証終了: %1$s (%2$s)</string>
+</resources>

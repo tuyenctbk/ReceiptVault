@@ -1,0 +1,181 @@
+locale,language,appName,shortDescription,fullDescription
+en-US,English (US),"ReceiptVault: Return Tracker","Scan receipts, track return deadlines & warranties offline with early alerts.","ReceiptVault is an offline-first receipt organizer, return deadline tracker, and warranty vault built to protect every purchase before thermal ink fades.
+
+Key Features:
+- Instant Capture: Scan paper receipts with auto-crop document scanning, import screenshots privately with Android Photo Picker, paste e-receipt order text, or enter details manually.
+- On-Device OCR & QR Reading: Extract store names, totals, purchase dates, serial numbers, and QR/barcodes directly on your device. Enable On-Device First (Eco) mode for fast local extraction, with optional smart AI enrichment and offline background queue.
+- Return & Warranty Deadlines: Track return windows and multi-year warranties with clear countdown badges and customizable early alerts before deadlines close.
+- Calendar Sync & Store Lookup: Add return or warranty reminders directly to your calendar app and locate nearby store branches in one tap.
+- Warranty Claim Drafts: Generate structured warranty claim emails containing your purchase date, amount, and serial number ready to copy or share.
+- Private & Portable: Your receipts and photos stay locally on your device with no account required and zero ads. Export your full vault to CSV anytime."
+es-ES,Spanish,"ReceiptVault: Recibos y Plazos","Escanea recibos y controla plazos de devolución y garantías sin conexión.","ReceiptVault es un organizador de recibos sin conexión que protege tus compras, fechas de devolución y garantías antes de que la tinta se borre.
+
+Funciones principales:
+- Captura rápida: Escanea recibos en papel con recorte automático, importa capturas de pantalla de forma privada, pega recibos electrónicos o regístralos manualmente.
+- OCR y QR en el dispositivo: Extrae tienda, importe, fecha, número de serie y códigos QR localmente. Activa el modo Eco local o utiliza extracción inteligente con cola sin conexión.
+- Control de plazos y garantías: Visualiza cuentas regresivas de devolución y cobertura de garantía con alertas anticipadas personalizables.
+- Calendario y tiendas: Añade recordatorios a tu calendario y busca la tienda cercana con un toque.
+- Borradores de reclamación: Redacta correos de garantía con fecha de compra, importe y número de serie listos para copiar o enviar.
+- Privado y sin anuncios: Tus datos permanecen en tu dispositivo sin cuentas obligatorias. Exporta tu bóveda a CSV cuando quieras."
+fr-FR,French,"ReceiptVault: Reçus & Retours","Scannez vos reçus et suivez retours et garanties hors ligne avec alertes.","ReceiptVault est un coffre-fort hors ligne pour vos reçus, délais de retour et garanties afin de protéger vos achats avant que l'encre ne s'efface.
+
+Fonctionnalités clés :
+- Capture instantanée : Numérisez vos tickets papier avec recadrage automatique, importez des captures d'écran en toute confidentialité, collez des e-reçus ou saisissez manuellement.
+- OCR et QR sur l'appareil : Extrayez magasin, montant, date, numéro de série et codes-barres localement, avec mode Éco local et file d'attente intelligente hors ligne.
+- Alertes retour et garantie : Suivez les dates limites de retour et les garanties avec rappels anticipés personnalisables.
+- Synchronisation agenda : Ajoutez vos échéances dans votre calendrier et retrouvez le magasin en un geste.
+- Brouillons de réclamation : Générez des e-mails de demande de garantie complets à copier ou partager.
+- Privé et sans publicité : Vos reçus restent sur votre appareil sans compte requis, avec export CSV à tout moment."
+de-DE,German,"ReceiptVault: Belege & Frist","Belege scannen, Rückgabefristen & Garantien offline mit Erinnerungen verwalten.","ReceiptVault ist ein Offline-Tresor für Kassenbons, Rückgabefristen und Garantien, damit kein Beleg verblasst und keine Frist verloren geht.
+
+Funktionen im Überblick:
+- Schnelle Erfassung: Papierbelege mit automatischem Zuschnitt scannen, Screenshots privat importieren, E-Belege einfügen oder manuell erfassen.
+- Lokale OCR & QR-Erkennung: Händler, Betrag, Kaufdatum, Seriennummer und QR-Codes direkt auf dem Gerät auslesen, inklusive Eco-Modus und Offline-Warteschlange.
+- Rückgabe- & Garantie-Alarme: Behalten Sie Rückgabezeiträume und mehrjährige Garantien mit anpassbaren Vorab-Erinnerungen im Blick.
+- Kalender & Filialsuche: Fristen direkt in den Kalender übernehmen und Geschäfte mit einem Tipp finden.
+- Garantieantrag-Entwürfe: Strukturierte Garantie-E-Mails mit Kaufdatum, Preis und Seriennummer erstellen und teilen.
+- Privat & werbefrei: Alle Daten bleiben lokal auf Ihrem Gerät ohne Konto. Jederzeit als CSV exportierbar."
+it-IT,Italian,"ReceiptVault: Scontrini & Resi","Scansiona scontrini e gestisci scadenze di reso e garanzie offline con avvisi.","ReceiptVault è la cassaforte offline per scontrini, resi e garanzie che protegge i tuoi acquisti prima che l'inchiostro sbiadisca.
+
+Funzionalità principali:
+- Acquisizione immediata: Scansiona scontrini cartacei con ritaglio automatico, importa schermate in modo privato, incolla ricevute digitali o inserisci manualmente.
+- OCR e QR sul dispositivo: Estrai negozio, importo, data, numero di serie e codici QR localmente, con modalità Eco e coda intelligente offline.
+- Avvisi reso e garanzia: Monitora finestre di reso e garanzie con conto alla rovescia e promemoria anticipati personalizzabili.
+- Calendario e negozi: Aggiungi le scadenze al calendario e trova il negozio con un tocco.
+- Bozze reclamo garanzia: Crea email di richiesta garanzia pronte da copiare o condividere.
+- Privato e senza pubblicità: Tutti gli scontrini restano sul tuo dispositivo senza account, con esportazione CSV sempre disponibile."
+pt-BR,Portuguese (Brazil),"ReceiptVault: Recibos e Prazos","Escaneie recibos e controle prazos de troca e garantias offline com alertas.","ReceiptVault é um cofre offline para guardar recibos, controlar prazos de devolução e acompanhar garantias antes que a tinta do cupom apague.
+
+Principais recursos:
+- Captura rápida: Escaneie notas de papel com recorte automático, importe capturas de tela com privacidade, cole recibos digitais ou cadastre manualmente.
+- OCR e QR no dispositivo: Extraia loja, valor, data, número de série e códigos QR localmente, com modo Eco e fila inteligente offline.
+- Alertas de devolução e garantia: Acompanhe prazos com contagem regressiva e lembretes antecipados configuráveis.
+- Agenda e lojas: Envie vencimentos para seu calendário e encontre a loja rapidamente.
+- Rascunhos de garantia: Gere e-mails estruturados de solicitação de garantia prontos para copiar ou compartilhar.
+- Privado e sem anúncios: Seus recibos ficam no seu aparelho sem precisar de conta, com exportação CSV a qualquer momento."
+ru-RU,Russian,"ReceiptVault: Чеки и Гарантии","Сканируйте чеки и отслеживайте сроки возврата и гарантий офлайн с напоминаниями.","ReceiptVault — это офлайн-сейф для чеков, сроков возврата и гарантий, который сохраняет доказательства покупок до того, как выцветет бумага.
+
+Основные возможности:
+- Быстрое добавление: Сканируйте бумажные чеки с автообрезкой, импортируйте скриншоты, вставляйте текст электронных чеков или вводите вручную.
+- Локальный OCR и QR: Распознавание магазина, суммы, даты, серийного номера и штрихкодов прямо на устройстве, плюс эко-режим и фоновая очередь ИИ.
+- Контроль сроков и гарантий: Наглядный отсчёт дней до конца возврата и гарантии с заблаговременными уведомлениями.
+- Календарь и поиск магазина: Добавляйте даты в календарь и открывайте расположение магазина одним нажатием.
+- Черновики претензий: Создавайте готовые письма для обращения по гарантии с данными о покупке.
+- Приватно и без рекламы: Все чеки хранятся локально на устройстве без регистрации, с экспортом в CSV в любой момент."
+ja-JP,Japanese,"ReceiptVault: レシート・保証管理","レシートをスキャンし返品期限と保証期間をオフラインで管理。事前通知対応。","ReceiptVaultは、印字が消える前にレシートをデジタル保存し、返品期限や保証期間をオフラインで管理できる保管庫アプリです。
+
+主な機能:
+- 素早い登録: 紙レシートの自動トリミングスキャン、スクリーンショット取込、注文メールの貼付、手動入力に対応。
+- 端末内OCRとQR読取: 店舗名、金額、購入日、シリアル番号、QRコードを端末内で抽出。端末優先エコモードとオフラインAI待機キューを搭載。
+- 返品・保証アラート: 期限までの残り日数を分かりやすく表示し、事前通知で見逃しを防ぎます。
+- カレンダー連携と店舗検索: 返品・保証期限をカレンダーへ登録し、近くの店舗をすぐ検索可能。
+- 保証請求メール作成: 購入日やシリアル番号を含む保証請求文を作成してコピー・共有できます。
+- プライバシー重視・広告なし: アカウント不要で端末内に安全保存。いつでもCSV出力が可能です。"
+ko-KR,Korean,"ReceiptVault: 영수증·보증 관리","영수증 스캔, 반품 마감일 및 보증 기간을 오프라인에서 사전 알림으로 관리하세요.","ReceiptVault는 감열지 잉크가 흐려지기 전에 영수증을 보관하고 반품 기한과 보증 기간을 오프라인에서 체계적으로 관리하는 보관함 앱입니다.
+
+주요 기능:
+- 간편한 등록: 문서 스캐너 자동 자르기, 스크린샷 가져오기, 전자 영수증 텍스트 붙여넣기 및 직접 입력을 지원합니다.
+- 기기 내 OCR 및 QR 인식: 매장명, 금액, 구매일, 시리얼 번호, 바코드를 기기에서 직접 추출하며 에코 모드와 오프라인 AI 대기열을 제공합니다.
+- 반품 및 보증 알림: 남은 기간 배지와 사용자 지정 사전 알림으로 중요한 마감일을 놓치지 않도록 도와줍니다.
+- 캘린더 연동 및 매장 찾기: 마감 일정을 캘린더에 추가하고 매장 위치를 빠르게 찾을 수 있습니다.
+- 보증 청구서 초안: 구매 정보와 시리얼 번호가 담긴 보증 청구 이메일을 간편하게 작성하고 공유합니다.
+- 오프라인 프라이버시 및 광고 없음: 계정 없이 기기에 안전하게 저장되며 언제든 CSV로 내보낼 수 있습니다."
+zh-CN,Chinese (Simplified),"ReceiptVault: 小票退货保修管家","离线扫描保存小票，追踪退货截止日期与商品保修期，提前提醒不错过。","ReceiptVault 是一款离线优先的小票管理、退货期限追踪与保修保管应用，帮助您在热敏纸褪色前完整留存购物凭证。
+
+核心功能：
+- 多种录入方式：支持纸质小票自动裁切扫描、相册截图隐私导入、电子订单文本粘贴及手动快速录入。
+- 本地 OCR 与二维码识别：在设备端直接提取商家、金额、购买日期、序列号与条码，支持本地优先节能模式及离线智能队列。
+- 退货与保修提醒：清晰展示剩余天数徽章，并可自定义提前提醒天数，避免错过退货窗口。
+- 日历同步与门店查找：一键将截止日期加入系统日历，快速查找附近门店。
+- 保修申请草稿：根据购买记录自动生成结构化保修邮件草稿，支持复制与分享。
+- 隐私离线且无广告：无需注册账号，所有票据保存在本机，随时支持导出 CSV。"
+zh-TW,Chinese (Traditional),"ReceiptVault: 收據退貨保固管家","離線掃描收據並追蹤退貨期限與產品保固，提前提醒不再錯過重要日期。","ReceiptVault 是一款離線優先的收據保管、退貨期限追蹤與保固管理工具，在感熱紙字跡褪色前為您妥善保存每筆消費憑證。
+
+主要功能：
+- 快速建檔：支援紙本收據自動裁切掃描、隱私匯入截圖、貼上電子訂單文字或手動輸入。
+- 本機 OCR 與 QR 掃描：直接於裝置提取商家、金額、購買日期、序號與條碼，並提供本機優先省電模式與離線 AI 佇列。
+- 退貨與保固提醒：清楚顯示剩餘天數標章，並可自訂提前提醒天數，不錯過退貨時限。
+- 行事曆同步與門市查詢：一鍵將截止日加入行事曆，並可快速查詢門市位置。
+- 保固申請草稿：自動整理購買日期、金額與序號，快速產生保固申請信件草稿。
+- 私密離線且無廣告：免註冊帳號，所有收據留存於本機，隨時可匯出 CSV。"
+vi,Vietnamese,"ReceiptVault: Lưu Hóa Đơn","Quét hóa đơn, theo dõi hạn đổi trả và bảo hành ngoại tuyến kèm nhắc sớm.","ReceiptVault là kho lưu trữ hóa đơn, theo dõi hạn đổi trả và bảo hành ưu tiên ngoại tuyến, giúp bảo vệ đơn mua trước khi mực giấy phai mờ.
+
+Tính năng nổi bật:
+- Nhập hóa đơn tức thì: Quét hóa đơn giấy tự động cắt viền, nhập ảnh chụp riêng tư, dán văn bản đơn hàng hoặc nhập thủ công.
+- OCR và QR ngay trên máy: Trích xuất cửa hàng, tổng tiền, ngày mua, số sê-ri và mã vạch trực tiếp trên thiết bị với chế độ tiết kiệm và hàng đợi AI ngoại tuyến.
+- Nhắc hạn đổi trả và bảo hành: Đếm ngược rõ ràng và cảnh báo sớm tùy chỉnh trước khi hết hạn.
+- Đồng bộ Lịch và tìm cửa hàng: Thêm mốc hạn vào ứng dụng Lịch và tìm cửa hàng chỉ với một chạm.
+- Soạn thư yêu cầu bảo hành: Tạo nhanh nội dung email yêu cầu bảo hành đầy đủ thông tin để sao chép hoặc chia sẻ.
+- Riêng tư và không quảng cáo: Dữ liệu nằm ngay trên thiết bị, không cần tài khoản, hỗ trợ xuất CSV bất cứ lúc nào."
+th,Thai,"ReceiptVault: เก็บใบเสร็จ","สแกนใบเสร็จ ติดตามวันคืนสินค้าและประกันแบบออฟไลน์พร้อมแจ้งเตือนล่วงหน้า","ReceiptVault คือคลังเก็บใบเสร็จและตัวช่วยติดตามวันหมดเขตคืนสินค้าและประกันแบบออฟไลน์ เพื่อเก็บรักษาหลักฐานการซื้อก่อนหมึกใบเสร็จจะจางหาย
+
+คุณสมบัติหลัก:
+- บันทึกได้รวดเร็ว: สแกนใบเสร็จกระดาษพร้อมครอบตัดอัตโนมัติ นำเข้าภาพหน้าจออย่างเป็นส่วนตัว วางข้อความใบเสร็จอิเล็กทรอนิกส์ หรือกรอกเอง
+- OCR และ QR ในเครื่อง: ดึงชื่อร้าน ยอดรวม วันที่ซื้อ หมายเลขซีเรียล และบาร์โค้ดบนเครื่องโดยตรง พร้อมโหมดประหยัดและคิว AI ออฟไลน์
+- แจ้งเตือนคืนสินค้าและประกัน: แสดงจำนวนวันคงเหลือชัดเจนและตั้งเตือนล่วงหน้าได้ตามต้องการ
+- เชื่อมต่อปฏิทินและค้นหาร้านค้า: เพิ่มวันหมดเขตลงปฏิทินและค้นหาร้านค้าได้ในแตะเดียว
+- ร่างอีเมลเคลมประกัน: สร้างข้อความเคลมประกันพร้อมข้อมูลการซื้อและซีเรียลเพื่อคัดลอกหรือแชร์ได้ทันที
+- เป็นส่วนตัวและไร้โฆษณา: ข้อมูลเก็บไว้ในเครื่อง ไม่ต้องสร้างบัญชี และส่งออก CSV ได้ทุกเมื่อ"
+id,Indonesian,"ReceiptVault: Struk & Garansi","Pindai struk, pantau batas retur dan garansi secara offline dengan pengingat.","ReceiptVault adalah brankas struk offline untuk memantau batas waktu retur dan masa garansi agar bukti pembelian tetap aman sebelum tinta pudar.
+
+Fitur utama:
+- Rekam cepat: Pindai struk kertas dengan pemotongan otomatis, impor tangkapan layar secara privat, tempel teks e-struk, atau isi manual.
+- OCR & QR lokal: Ekstrak nama toko, total, tanggal beli, nomor seri, dan kode QR langsung di perangkat dengan mode hemat lokal serta antrean AI offline.
+- Pengingat retur & garansi: Hitung mundur jelas dan pengingat dini yang dapat disesuaikan sebelum tenggat berakhir.
+- Sinkron kalender & cari toko: Tambahkan tenggat ke aplikasi kalender dan temukan lokasi toko dengan satu ketukan.
+- Draf klaim garansi: Buat draf email klaim garansi lengkap dengan data pembelian untuk disalin atau dibagikan.
+- Privat & bebas iklan: Semua data tersimpan di perangkat tanpa akun wajib, dengan ekspor CSV kapan saja."
+hi-IN,Hindi,"ReceiptVault: रसीद और वारंटी","रसीदें स्कैन करें, रिटर्न और वारंटी तिथियाँ ऑफ़लाइन ट्रैक करें और अलर्ट पाएँ।","ReceiptVault एक ऑफ़लाइन-फ़र्स्ट रसीद वॉल्ट, रिटर्न ट्रैकर और वारंटी मैनेजर है जो कागज़ी रसीद की स्याही फीकी पड़ने से पहले आपकी खरीदारी को सुरक्षित रखता है।
+
+मुख्य विशेषताएँ:
+- त्वरित कैप्चर: ऑटो-क्रॉप डॉक्यूमेंट स्कैनर से रसीद स्कैन करें, निजी रूप से स्क्रीनशॉट चुनें, ई-रसीद टेक्स्ट पेस्ट करें या स्वयं दर्ज करें।
+- ऑन-डिवाइस OCR और QR: स्टोर नाम, राशि, तारीख, सीरियल नंबर और बारकोड सीधे डिवाइस पर निकालें, इको मोड और ऑफ़लाइन AI कतार के साथ।
+- रिटर्न और वारंटी अलर्ट: स्पष्ट काउंटडाउन बैज और कस्टम अग्रिम अलर्ट के साथ अंतिम तिथि कभी न चूकें।
+- कैलेंडर सिंक और स्टोर खोज: एक टैप में कैलेंडर में रिमाइंडर जोड़ें और नज़दीकी स्टोर खोजें।
+- वारंटी क्लेम ड्राफ्ट: खरीद विवरण व सीरियल नंबर के साथ वारंटी क्लेम ईमेल तैयार करें।
+- निजी और विज्ञापन-मुक्त: बिना खाते के डेटा आपके डिवाइस पर सुरक्षित रहता है और कभी भी CSV निर्यात किया जा सकता है।"
+ar,Arabic,"ReceiptVault: حفظ الإيصالات","امسح الإيصالات وتابع مواعيد الإرجاع والضمان دون إنترنت مع تنبيهات مبكرة.","ReceiptVault هو خزنة إيصالات تعمل دون إنترنت لمتابعة مواعيد الإرجاع والضمان وحفظ فواتيرك قبل أن يبهت حبر الورق.
+
+المزايا الرئيسية:
+- التقاط فوري: امسح الإيصالات الورقية بقص تلقائي، استورد لقطات الشاشة بخصوصية، الصق نصوص الطلبات أو أدخل البيانات يدوياً.
+- استخراج OCR وQR محلياً: استخرج اسم المتجر والمبلغ والتاريخ والرقم التسلسلي والرموز على جهازك مباشرة مع الوضع الاقتصادي وقائمة AI دون اتصال.
+- تنبيهات الإرجاع والضمان: عد تنازلي واضح وتنبيهات مبكرة قابلة للتخصيص قبل انتهاء المهلة.
+- مزامنة التقويم والبحث عن المتجر: أضف المواعيد النهائية إلى التقويم وابحث عن فرع المتجر بنقرة واحدة.
+- مسودات مطالبات الضمان: أنشئ رسائل مطالبة ضمان جاهزة للنسخ أو المشاركة.
+- خاص وبلا إعلانات: تبقى بياناتك على جهازك دون حساب إلزامي مع إمكانية تصدير CSV في أي وقت."
+tr-TR,Turkish,"ReceiptVault: Fiş ve Garanti","Fişleri tarayın, iade ve garanti sürelerini çevrimdışı uyarılarla takip edin.","ReceiptVault, kasa fişlerinin mürekkebi solmadan satın alımlarınızı koruyan, çevrimdışı çalışan fiş, iade ve garanti takip kasasıdır.
+
+Öne çıkan özellikler:
+- Hızlı kayıt: Otomatik kırpma ile belge tarayın, ekran görüntüsü ekleyin, e-fiş metni yapıştırın veya elle girin.
+- Cihazda OCR ve QR okuma: Mağaza, tutar, tarih, seri numarası ve barkodları cihazınızda ayıklayın; eko mod ve çevrimdışı AI kuyruğu desteğiyle.
+- İade ve garanti uyarıları: Kalan gün sayaçları ve özelleştirilebilir erken bildirimlerle son günü kaçırmayın.
+- Takvim ve mağaza bulucu: Son tarihleri takviminize aktarın ve mağazaları tek dokunuşla bulun.
+- Garanti talebi taslağı: Satın alma bilgileri ve seri numarasıyla hazır garanti e-postası oluşturun.
+- Özel ve reklamsız: Verileriniz hesap gerektirmeden cihazınızda kalır, dilediğiniz zaman CSV olarak dışa aktarılır."
+pl-PL,Polish,"ReceiptVault: Paragony i Zwrot","Skanuj paragony i pilnuj terminów zwrotu oraz gwarancji offline z alertami.","ReceiptVault to działający offline sejf na paragony, terminy zwrotów i gwarancje, który chroni Twoje zakupy zanim tusz wyblaknie.
+
+Najważniejsze funkcje:
+- Szybkie dodawanie: Skanuj paragony z automatycznym przycinaniem, importuj zrzuty ekranu, wklejaj e-paragony lub wpisuj dane ręcznie.
+- Lokalny OCR i QR: Odczytuj sklep, kwotę, datę, numer seryjny i kody kreskowe bezpośrednio na urządzeniu, z trybem Eco i kolejką AI offline.
+- Powiadomienia o terminach: Czytelne odliczanie dni do zwrotu i końca gwarancji z wczesnymi przypomnieniami.
+- Kalendarz i sklepy: Dodawaj terminy do kalendarza i szybko znajduj lokalizację sklepu.
+- Wzory zgłoszeń gwarancyjnych: Generuj gotowe wiadomości reklamacyjne z danymi zakupu do skopiowania lub wysłania.
+- Prywatnie i bez reklam: Dane pozostają wyłącznie na Twoim urządzeniu bez konta, z eksportem CSV w każdej chwili."
+nl-NL,Dutch,"ReceiptVault: Bonnen & Retour","Scan bonnen en volg retourtermijnen en garanties offline met tijdige meldingen.","ReceiptVault is een offline-first kluis voor kassabonnen, retourdeadlines en garanties waarmee je aankopen bewaart voordat inkt vervaagt.
+
+Belangrijkste functies:
+- Snel vastleggen: Scan papieren bonnen met automatisch bijsnijden, importeer screenshots privé, plak e-bonnen of voer handmatig in.
+- Lokale OCR en QR: Lees winkel, bedrag, aankoopdatum, serienummer en streepjescodes direct op het toestel uit, met Eco-modus en offline AI-wachtrij.
+- Retour- en garantiemeldingen: Duidelijke aftelbadges en aanpasbare herinneringen voordat termijnen aflopen.
+- Agenda en winkelzoeker: Zet deadlines direct in je agenda en vind winkels met één tik.
+- Garantieclaims opstellen: Genereer duidelijke claim-e-mails met aankoopgegevens om te kopiëren of delen.
+- Privé en reclamevrij: Alles blijft lokaal op je toestel zonder account, met CSV-export wanneer je wilt."
+uk,Ukrainian,"ReceiptVault: Чеки та Гарантії","Скануйте чеки, стежте за строками повернення й гарантій офлайн зі сповіщеннями.","ReceiptVault — це офлайн-сейф для чеків, строків повернення та гарантій, що зберігає докази покупок до того, як вицвіте чорнило.
+
+Основні можливості:
+- Миттєве додавання: Скануйте паперові чеки з автообрізкою, імпортуйте скриншоти, вставляйте текст е-чеків або вводьте вручну.
+- Локальний OCR і QR: Розпізнавання магазину, суми, дати, серійного номера та штрихкодів на пристрої, включно з еко-режимом та офлайн-чергою ШІ.
+- Сповіщення про строки: Зручний відлік днів до завершення повернення й гарантії із завчасними нагадуваннями.
+- Календар і пошук магазину: Додавайте дедлайни в календар та знаходьте магазин одним дотиком.
+- Чернетки гарантійних звернень: Створюйте готові листи з даними покупки для копіювання чи надсилання.
+- Приватно та без реклами: Усі дані зберігаються локально без реєстрації, із можливістю експорту в CSV у будь-який момент."

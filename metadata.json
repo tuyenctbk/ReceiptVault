@@ -1,0 +1,6 @@
+{
+  "name": "ReceiptVault",
+  "description": "Universal receipt & warranty vault with on-device OCR, resilient Gemini AI extraction, return deadline alerts, and warranty claim drafting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

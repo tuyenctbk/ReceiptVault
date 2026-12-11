@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — ReceiptVault</title>
+  <style>
+    :root {
+      --bg: #f8faf9;
+      --surface: #ffffff;
+      --text: #14211b;
+      --muted: #4b5e55;
+      --accent: #0f766e;
+      --border: #dce5e1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1512;
+        --surface: #16211c;
+        --text: #e7f1ec;
+        --muted: #9eb3aa;
+        --accent: #38b2a6;
+        --border: #25362f;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.9rem;
+      color: var(--accent);
+    }
+    .meta {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.2rem;
+      color: var(--text);
+    }
+    p, li {
+      color: var(--muted);
+      font-size: 0.97rem;
+    }
+    ul {
+      padding-left: 20px;
+      margin: 8px 0 0;
+    }
+    li { margin-bottom: 6px; }
+    strong { color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Privacy Policy for ReceiptVault</h1>
+      <p class="meta">
+        <strong>Application ID:</strong> com.soloprono.receiptvault &bull;
+        <strong>Effective Date:</strong> December 8, 2026 &bull;
+        <strong>Developer Contact:</strong> <a href="mailto:tuyenctbk@gmail.com">tuyenctbk@gmail.com</a>
+      </p>
+    </header>
+
+    <section>
+      <h2>1. Overview &amp; Offline-First Commitment</h2>
+      <p>
+        ReceiptVault is an offline-first receipt, return-deadline, and warranty organizer designed to protect your privacy.
+        We do not require user accounts, do not display third-party advertisements, do not sell personal data, and do not
+        run third-party behavioral ad trackers.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. Data Stored Locally on Your Device</h2>
+      <p>All vault records remain stored locally on your Android device in app-private storage (Room database and Jetpack DataStore):</p>
+      <ul>
+        <li><strong>Receipt Records:</strong> Store name, item title, purchase amount, currency, purchase date, return deadline, warranty date, serial/IMEI numbers, category, notes, and QR/barcode values you enter or scan.</li>
+        <li><strong>Receipt Photos:</strong> Scanned documents or screenshots you explicitly capture or choose through the Android Photo Picker are copied into app-private storage.</li>
+        <li><strong>Preferences &amp; Local Engagement Counters:</strong> Currency, theme, reminder lead time, AI mode settings, and local-only usage counters (such as app launch counts and prompt cooldown timestamps). These local counters exist solely on your device to keep optional Update, Rate, Share, and Support suggestions infrequent and non-intrusive, and are never shared with ad networks or data brokers.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. On-Device Scanning &amp; Optional Cloud AI Processing</h2>
+      <ul>
+        <li><strong>On-Device OCR, Document Scanner &amp; Barcode Reading:</strong> ReceiptVault runs Google ML Kit Document Scanner, Text Recognition (OCR), and Barcode/QR scanning directly on your device. When On-Device First (Eco) mode extracts complete fields locally, no receipt content leaves your device.</li>
+        <li><strong>Optional Cloud AI Extraction &amp; Warranty Claim Drafting:</strong> When cloud AI enrichment is needed (for complex receipts or when you tap "Generate Email" to draft a warranty claim), only the relevant receipt text or image is transmitted securely over HTTPS via Firebase AI Logic (Gemini API), protected by Firebase App Check to prevent unauthorized API abuse. We do not maintain a developer server storing copies of your receipts.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>4. Permissions We Use (Least Privilege)</h2>
+      <ul>
+        <li><strong>Zero Broad Storage Permissions:</strong> ReceiptVault uses the privacy-preserving Android Photo Picker and Google ML Kit Document Scanner. It does not request broad access to your gallery or external storage.</li>
+        <li><strong>Notifications (Optional):</strong> On Android 13+, ReceiptVault requests <code>POST_NOTIFICATIONS</code> only when you save a receipt with alerts enabled, so it can remind you before return or warranty deadlines expire. You may deny this permission and still export deadlines to your calendar app.</li>
+        <li><strong>Network Access:</strong> Used only for optional Firebase AI Logic extraction/claim drafting, Google Play Billing tip purchases, and external links you explicitly choose to open.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. Voluntary Support &amp; External Links</h2>
+      <p>
+        ReceiptVault includes an optional "Support Development" screen inside Settings with voluntary tip options:
+      </p>
+      <ul>
+        <li><strong>Google Play Billing:</strong> One-time in-app tips are processed exclusively by Google Play. ReceiptVault receives only purchase verification status to unlock the local Supporter badge and never accesses your payment card details.</li>
+        <li><strong>PayPal &amp; Ko-fi:</strong> Selecting PayPal or Ko-fi opens an external browser or payment app via Android's standard URL viewer. Any transaction on those platforms is governed by PayPal's or Ko-fi's respective privacy policies.</li>
+        <li><strong>Calendar, Maps &amp; Share Intents:</strong> Adding deadlines to your calendar, searching for a store location, exporting CSV files, or sharing the app only invokes apps you explicitly choose on your device.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>6. Data Control, Export &amp; Deletion</h2>
+      <p>
+        You retain complete ownership of your vault data at all times:
+      </p>
+      <ul>
+        <li><strong>Export:</strong> Export your receipt records at any time in standard CSV format from Settings.</li>
+        <li><strong>Delete Individual Items:</strong> Permanently delete any receipt and its associated photo from the receipt detail screen.</li>
+        <li><strong>Complete Removal:</strong> Uninstalling ReceiptVault or clearing app storage in Android Settings permanently removes all locally stored receipts, photos, preferences, and local counters.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>7. Children's Privacy</h2>
+      <p>
+        ReceiptVault is a general-audience personal finance and purchase utility and is not directed to children under 13.
+        We do not knowingly collect personal information from children.
+      </p>
+    </section>
+
+    <section>
+      <h2>8. Changes to This Privacy Policy</h2>
+      <p>
+        We may update this Privacy Policy from time to time to reflect app improvements or legal requirements.
+        Updates will be reflected by revising the Effective Date at the top of this page.
+      </p>
+    </section>
+
+    <section>
+      <h2>9. Contact Us</h2>
+      <p>
+        If you have questions or privacy requests regarding ReceiptVault, please contact the developer at
+        <a href="mailto:tuyenctbk@gmail.com">tuyenctbk@gmail.com</a>.
+      </p>
+    </section>
+
+    <footer>
+      &copy; 2026 ReceiptVault. All rights reserved.
+    </footer>
+  </main>
+</body>
+</html>

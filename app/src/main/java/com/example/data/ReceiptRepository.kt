@@ -1,0 +1,402 @@
+package com.example.data
+
+import android.content.Context
+import android.net.Uri
+import androidx.core.content.FileProvider
+import com.example.R
+import com.example.ai.AiExtractionOutcome
+import com.example.ai.GeminiReceiptExtractor
+import com.example.ai.OnDeviceOcrEngine
+import com.example.util.VaultDate
+import com.example.worker.ReceiptWorkScheduler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.Locale
+
+data class ScanIngestionSummary(
+    val receipt: ReceiptEntity,
+    val usedCloudAi: Boolean,
+    val queuedDueToQuota: Boolean,
+    val statusBanner: String,
+)
+
+class ReceiptRepository(private val context: Context) {
+    private val db = VaultDatabase.getInstance(context)
+    private val dao = db.receiptDao()
+    private val prefs = VaultPreferences(context)
+    private val ocrEngine = OnDeviceOcrEngine(context)
+    private val aiExtractor = GeminiReceiptExtractor()
+
+    val allReceipts: Flow<List<ReceiptEntity>> = dao.observeAllReceipts()
+    val settingsFlow: Flow<VaultSettingsState> = prefs.settingsFlow
+    val donationStateFlow: Flow<DonationEngagementState> = prefs.donationStateFlow
+
+    fun observeReceipt(id: String): Flow<ReceiptEntity?> = dao.observeReceiptById(id)
+
+    suspend fun recordAppLaunch() = prefs.recordAppLaunch()
+
+    suspend fun dismissHomeBanner() = prefs.dismissHomeBanner()
+
+    suspend fun markAutoPromptShown(milestone: Int) = prefs.markAutoPromptShown(milestone)
+
+    suspend fun unlockSupporter(method: String) = prefs.unlockSupporter(method)
+
+    suspend fun setEcoMode(enabled: Boolean) = prefs.setEcoMode(enabled)
+
+    suspend fun setSimulateQuotaExceeded(enabled: Boolean) = prefs.setSimulateQuotaExceeded(enabled)
+
+    suspend fun setAlertLeadDays(days: Int) = prefs.setAlertLeadDays(days)
+
+    suspend fun setDefaultCurrency(currency: String) = prefs.setDefaultCurrency(currency)
+
+    suspend fun setThemeMode(mode: com.example.ui.theme.AppThemeMode) = prefs.setThemeMode(mode)
+
+    suspend fun setOnboardingCompleted(completed: Boolean) = prefs.setOnboardingCompleted(completed)
+
+    /**
+     * Resilient 5-Layer Ingestion Pipeline:
+     * 1. Persist image locally immediately so nothing is ever lost.
+     * 2. Run On-Device ML Kit OCR + Barcode/QR scanner ($0 cost).
+     * 3. Run Local Fast-Path Heuristic + Store Policy Knowledge Base.
+     * 4. If Eco Mode allows or confidence < 0.85, try Gemini AI Logic (with automatic Flash-Lite failover).
+     * 5. If AI quota is exceeded or offline, save immediately with QUEUED_FOR_AI + enqueue WorkManager.
+     */
+    suspend fun ingestCapturedImage(
+        sourceUri: Uri,
+        forceCloudAi: Boolean = false,
+    ): ScanIngestionSummary {
+        val settings = prefs.getSettingsSnapshot()
+        val persistedUri = ocrEngine.persistImageLocally(sourceUri)
+        val scanResult = ocrEngine.scanUri(Uri.parse(persistedUri))
+
+        val local = StorePolicyKnowledgeBase.parseLocalFastPath(
+            rawOcrText = scanResult.rawText,
+            qrPayload = scanResult.qrPayload,
+            defaultCurrency = settings.defaultCurrency,
+        )
+
+        val shouldSkipCloudForEco = settings.ecoModeOnDeviceFirst &&
+            !forceCloudAi &&
+            local.confidenceScore >= 0.85f &&
+            scanResult.rawText.length >= 25
+
+        if (shouldSkipCloudForEco) {
+            val entity = ReceiptEntity(
+                storeName = local.storeName,
+                itemTitle = local.itemTitle,
+                category = local.category.name,
+                totalAmount = local.totalAmount,
+                currency = local.currency,
+                purchaseDateEpochDay = local.purchaseDateEpochDay,
+                returnDeadlineEpochDay = local.returnDeadlineEpochDay,
+                returnDateVerified = local.returnDateVerified,
+                warrantyEndEpochDay = local.warrantyEndEpochDay,
+                warrantyDateVerified = local.warrantyDateVerified,
+                serialNumber = local.serialNumber,
+                notes = StorePolicyKnowledgeBase.lookupPolicy(local.storeName, local.category).policyNote,
+                imageUri = persistedUri,
+                rawOcrText = scanResult.rawText,
+                ocrTokensJson = scanResult.tokensJson,
+                qrPayload = scanResult.qrPayload,
+                extractionStatus = ExtractionStatus.LOCAL_FAST_PATH.name,
+                extractionEngineUsed = local.engineLabel,
+            )
+            dao.upsertReceipt(entity)
+            ReceiptWorkScheduler.runImmediateDeadlineCheck(context)
+            return ScanIngestionSummary(
+                receipt = entity,
+                usedCloudAi = false,
+                queuedDueToQuota = false,
+                statusBanner = context.getString(R.string.banner_local_eco),
+            )
+        }
+
+        val bitmap = ocrEngine.loadBitmapForAi(persistedUri)
+        val outcome = aiExtractor.extractStructured(
+            ocrText = scanResult.rawText,
+            qrPayload = scanResult.qrPayload,
+            bitmap = bitmap,
+            simulateQuotaExceeded = settings.simulateQuotaExceeded,
+        )
+        bitmap?.recycle()
+
+        return when (outcome) {
+            is AiExtractionOutcome.Success -> {
+                val res = outcome.result
+                val purchaseDay = VaultDate.parseIsoToEpochDay(res.purchaseDateIso)
+                    ?: local.purchaseDateEpochDay
+
+                val returnDay = res.returnDaysFromPurchase?.let {
+                    VaultDate.plusDays(purchaseDay, it)
+                } ?: local.returnDeadlineEpochDay
+
+                val warrantyDay = res.warrantyMonthsFromPurchase?.takeIf { it > 0 }?.let {
+                    VaultDate.plusMonths(purchaseDay, it)
+                } ?: local.warrantyEndEpochDay
+
+                val entity = ReceiptEntity(
+                    storeName = res.storeName,
+                    itemTitle = res.itemTitle,
+                    category = res.category.name,
+                    totalAmount = if (res.totalAmount > 0.0) res.totalAmount else local.totalAmount,
+                    currency = res.currency,
+                    purchaseDateEpochDay = purchaseDay,
+                    returnDeadlineEpochDay = returnDay,
+                    returnDateVerified = res.returnDateExplicitlyPrinted,
+                    warrantyEndEpochDay = warrantyDay,
+                    warrantyDateVerified = res.warrantyDateExplicitlyPrinted,
+                    serialNumber = res.serialNumber.ifBlank { local.serialNumber },
+                    notes = res.policySummary,
+                    imageUri = persistedUri,
+                    rawOcrText = scanResult.rawText,
+                    ocrTokensJson = scanResult.tokensJson,
+                    qrPayload = scanResult.qrPayload,
+                    extractionStatus = ExtractionStatus.AI_VERIFIED.name,
+                    extractionEngineUsed = res.modelUsed,
+                )
+                dao.upsertReceipt(entity)
+                ReceiptWorkScheduler.runImmediateDeadlineCheck(context)
+                ScanIngestionSummary(
+                    receipt = entity,
+                    usedCloudAi = true,
+                    queuedDueToQuota = false,
+                    statusBanner = context.getString(R.string.banner_ai_done),
+                )
+            }
+            is AiExtractionOutcome.QuotaOrTransientExhausted -> {
+                val entity = ReceiptEntity(
+                    storeName = local.storeName,
+                    itemTitle = local.itemTitle,
+                    category = local.category.name,
+                    totalAmount = local.totalAmount,
+                    currency = local.currency,
+                    purchaseDateEpochDay = local.purchaseDateEpochDay,
+                    returnDeadlineEpochDay = local.returnDeadlineEpochDay,
+                    returnDateVerified = local.returnDateVerified,
+                    warrantyEndEpochDay = local.warrantyEndEpochDay,
+                    warrantyDateVerified = local.warrantyDateVerified,
+                    serialNumber = local.serialNumber,
+                    notes = StorePolicyKnowledgeBase.lookupPolicy(local.storeName, local.category).policyNote,
+                    imageUri = persistedUri,
+                    rawOcrText = scanResult.rawText,
+                    ocrTokensJson = scanResult.tokensJson,
+                    qrPayload = scanResult.qrPayload,
+                    extractionStatus = ExtractionStatus.QUEUED_FOR_AI.name,
+                    extractionEngineUsed = "On-Device Draft • AI Queued",
+                )
+                dao.upsertReceipt(entity)
+                ReceiptWorkScheduler.enqueueAiPolish(context)
+                ScanIngestionSummary(
+                    receipt = entity,
+                    usedCloudAi = false,
+                    queuedDueToQuota = true,
+                    statusBanner = context.getString(R.string.banner_ai_queued),
+                )
+            }
+            is AiExtractionOutcome.FatalError -> {
+                val entity = ReceiptEntity(
+                    storeName = local.storeName,
+                    itemTitle = local.itemTitle,
+                    category = local.category.name,
+                    totalAmount = local.totalAmount,
+                    currency = local.currency,
+                    purchaseDateEpochDay = local.purchaseDateEpochDay,
+                    returnDeadlineEpochDay = local.returnDeadlineEpochDay,
+                    returnDateVerified = local.returnDateVerified,
+                    warrantyEndEpochDay = local.warrantyEndEpochDay,
+                    warrantyDateVerified = local.warrantyDateVerified,
+                    serialNumber = local.serialNumber,
+                    notes = StorePolicyKnowledgeBase.lookupPolicy(local.storeName, local.category).policyNote,
+                    imageUri = persistedUri,
+                    rawOcrText = scanResult.rawText,
+                    ocrTokensJson = scanResult.tokensJson,
+                    qrPayload = scanResult.qrPayload,
+                    extractionStatus = ExtractionStatus.LOCAL_FAST_PATH.name,
+                    extractionEngineUsed = "On-Device OCR Fallback",
+                )
+                dao.upsertReceipt(entity)
+                ScanIngestionSummary(
+                    receipt = entity,
+                    usedCloudAi = false,
+                    queuedDueToQuota = false,
+                    statusBanner = context.getString(R.string.banner_local_fallback),
+                )
+            }
+        }
+    }
+
+    suspend fun ingestSharedPlainText(sharedText: String): ScanIngestionSummary {
+        val settings = prefs.getSettingsSnapshot()
+        val local = StorePolicyKnowledgeBase.parseLocalFastPath(
+            rawOcrText = sharedText,
+            qrPayload = "",
+            defaultCurrency = settings.defaultCurrency,
+        )
+        val outcome = aiExtractor.extractStructured(
+            ocrText = sharedText,
+            qrPayload = "",
+            bitmap = null,
+            simulateQuotaExceeded = settings.simulateQuotaExceeded,
+        )
+        val entity = when (outcome) {
+            is AiExtractionOutcome.Success -> {
+                val res = outcome.result
+                val purchaseDay = VaultDate.parseIsoToEpochDay(res.purchaseDateIso)
+                    ?: local.purchaseDateEpochDay
+                ReceiptEntity(
+                    storeName = res.storeName,
+                    itemTitle = res.itemTitle,
+                    category = res.category.name,
+                    totalAmount = if (res.totalAmount > 0.0) res.totalAmount else local.totalAmount,
+                    currency = res.currency,
+                    purchaseDateEpochDay = purchaseDay,
+                    returnDeadlineEpochDay = res.returnDaysFromPurchase?.let { VaultDate.plusDays(purchaseDay, it) }
+                        ?: local.returnDeadlineEpochDay,
+                    returnDateVerified = res.returnDateExplicitlyPrinted,
+                    warrantyEndEpochDay = res.warrantyMonthsFromPurchase?.takeIf { it > 0 }?.let { VaultDate.plusMonths(purchaseDay, it) }
+                        ?: local.warrantyEndEpochDay,
+                    warrantyDateVerified = res.warrantyDateExplicitlyPrinted,
+                    serialNumber = res.serialNumber.ifBlank { local.serialNumber },
+                    notes = res.policySummary,
+                    rawOcrText = sharedText,
+                    extractionStatus = ExtractionStatus.AI_VERIFIED.name,
+                    extractionEngineUsed = res.modelUsed,
+                )
+            }
+            is AiExtractionOutcome.QuotaOrTransientExhausted -> {
+                ReceiptWorkScheduler.enqueueAiPolish(context)
+                ReceiptEntity(
+                    storeName = local.storeName,
+                    itemTitle = local.itemTitle,
+                    category = local.category.name,
+                    totalAmount = local.totalAmount,
+                    currency = local.currency,
+                    purchaseDateEpochDay = local.purchaseDateEpochDay,
+                    returnDeadlineEpochDay = local.returnDeadlineEpochDay,
+                    returnDateVerified = local.returnDateVerified,
+                    warrantyEndEpochDay = local.warrantyEndEpochDay,
+                    warrantyDateVerified = local.warrantyDateVerified,
+                    serialNumber = local.serialNumber,
+                    rawOcrText = sharedText,
+                    extractionStatus = ExtractionStatus.QUEUED_FOR_AI.name,
+                    extractionEngineUsed = "Shared Text • AI Queued",
+                )
+            }
+            is AiExtractionOutcome.FatalError -> {
+                ReceiptEntity(
+                    storeName = local.storeName,
+                    itemTitle = local.itemTitle,
+                    category = local.category.name,
+                    totalAmount = local.totalAmount,
+                    currency = local.currency,
+                    purchaseDateEpochDay = local.purchaseDateEpochDay,
+                    returnDeadlineEpochDay = local.returnDeadlineEpochDay,
+                    returnDateVerified = local.returnDateVerified,
+                    warrantyEndEpochDay = local.warrantyEndEpochDay,
+                    warrantyDateVerified = local.warrantyDateVerified,
+                    serialNumber = local.serialNumber,
+                    rawOcrText = sharedText,
+                    extractionStatus = ExtractionStatus.LOCAL_FAST_PATH.name,
+                    extractionEngineUsed = "Shared Text Fast Path",
+                )
+            }
+        }
+        dao.upsertReceipt(entity)
+        return ScanIngestionSummary(
+            receipt = entity,
+            usedCloudAi = outcome is AiExtractionOutcome.Success,
+            queuedDueToQuota = outcome is AiExtractionOutcome.QuotaOrTransientExhausted,
+            statusBanner = if (outcome is AiExtractionOutcome.Success) {
+                context.getString(R.string.banner_ai_done)
+            } else {
+                context.getString(R.string.banner_text_imported)
+            },
+        )
+    }
+
+    suspend fun saveReceipt(receipt: ReceiptEntity, countAsSuccessOp: Boolean = true): DonationEngagementState {
+        dao.upsertReceipt(receipt.copy(updatedAtMillis = System.currentTimeMillis()))
+        ReceiptWorkScheduler.runImmediateDeadlineCheck(context)
+        return if (countAsSuccessOp) {
+            prefs.incrementSuccessfulOperations()
+        } else {
+            prefs.getDonationSnapshot()
+        }
+    }
+
+    suspend fun addAttachmentPhoto(receiptId: String, sourceUri: Uri): ReceiptEntity? {
+        val existing = dao.getReceiptById(receiptId) ?: return null
+        val persisted = ocrEngine.persistImageLocally(sourceUri)
+        val combined = (existing.attachmentUriList + persisted).joinToString("|")
+        val updated = existing.copy(
+            extraAttachmentUris = combined,
+            updatedAtMillis = System.currentTimeMillis(),
+        )
+        dao.upsertReceipt(updated)
+        return updated
+    }
+
+    suspend fun retryQueuedAiNow(): Int {
+        ReceiptWorkScheduler.enqueueAiPolish(context)
+        return dao.getQueuedReceiptsForAi().size
+    }
+
+    suspend fun deleteReceipt(id: String) = withContext(Dispatchers.IO) {
+        val existing = dao.getReceiptById(id)
+        dao.deleteReceiptById(id)
+        if (existing != null) {
+            ocrEngine.deleteLocalImageIfOwned(existing.imageUri)
+            existing.attachmentUriList.forEach { ocrEngine.deleteLocalImageIfOwned(it) }
+        }
+    }
+
+    suspend fun discardDraft(receipt: ReceiptEntity) = withContext(Dispatchers.IO) {
+        dao.deleteReceiptById(receipt.id)
+        ocrEngine.deleteLocalImageIfOwned(receipt.imageUri)
+        receipt.attachmentUriList.forEach { ocrEngine.deleteLocalImageIfOwned(it) }
+    }
+
+    suspend fun draftWarrantyClaim(receipt: ReceiptEntity, issue: String): Result<String> {
+        val settings = prefs.getSettingsSnapshot()
+        return aiExtractor.draftWarrantyClaimEmail(receipt, issue, settings.simulateQuotaExceeded)
+    }
+
+    suspend fun recordSuccessfulOperation(): DonationEngagementState =
+        prefs.incrementSuccessfulOperations()
+
+    suspend fun exportVaultCsvUri(): Uri = withContext(Dispatchers.IO) {
+        val receipts = dao.getAllReceiptsOnce()
+        val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
+        val csvFile = File(exportDir, "receipt_vault_export.csv")
+        val sb = StringBuilder()
+        sb.appendLine("id,store,item,category,total,currency,purchase_date,return_deadline,return_verified,warranty_end,warranty_verified,serial_number,status,archived")
+        receipts.forEach { r ->
+            fun csv(s: String) = "\"${s.replace("\"", "\"\"")}\""
+            val pDate = VaultDate.formatIso(r.purchaseDateEpochDay)
+            val rDate = r.returnDeadlineEpochDay?.let { VaultDate.formatIso(it) }.orEmpty()
+            val wDate = r.warrantyEndEpochDay?.let { VaultDate.formatIso(it) }.orEmpty()
+            sb.appendLine(
+                listOf(
+                    csv(r.id),
+                    csv(r.storeName),
+                    csv(r.itemTitle),
+                    csv(r.parsedCategory.displayName),
+                    String.format(Locale.US, "%.2f", r.totalAmount),
+                    csv(r.currency),
+                    csv(pDate),
+                    csv(rDate),
+                    r.returnDateVerified.toString(),
+                    csv(wDate),
+                    r.warrantyDateVerified.toString(),
+                    csv(r.serialNumber),
+                    csv(r.parsedExtractionStatus.label),
+                    r.archived.toString(),
+                ).joinToString(",")
+            )
+        }
+        csvFile.writeText(sb.toString())
+        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", csvFile)
+    }
+}

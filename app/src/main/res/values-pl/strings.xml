@@ -1,0 +1,280 @@
+<resources>
+    <!-- Brand & Navigation -->
+    <string name="app_name">ReceiptVault</string>
+    <string name="tagline">Ochrona zwrotów i gwarancji</string>
+    <string name="nav_vault">Sejf</string>
+    <string name="nav_capture">Skanuj</string>
+    <string name="nav_settings">Ustawienia</string>
+    <string name="cd_back">Wstecz</string>
+    <string name="cd_app_icon">Ikona ReceiptVault</string>
+
+    <!-- Filters, Categories & Theme -->
+    <string name="filter_active">Aktywne</string>
+    <string name="filter_return_soon">Wkrótce zwrot</string>
+    <string name="filter_warranties">Gwarancje</string>
+    <string name="filter_queued">Kolejka AI</string>
+    <string name="filter_archived">Archiwum</string>
+
+    <string name="cat_electronics">Elektronika</string>
+    <string name="cat_appliances">AGD</string>
+    <string name="cat_computing">Komputery</string>
+    <string name="cat_audio">Audio</string>
+    <string name="cat_home">Dom</string>
+    <string name="cat_apparel">Odzież</string>
+    <string name="cat_tools">Narzędzia</string>
+    <string name="cat_health_fsa">Zdrowie</string>
+    <string name="cat_general">Ogólne</string>
+
+    <string name="theme_system">Systemowy</string>
+    <string name="theme_light">Jasny</string>
+    <string name="theme_dark">Ciemny</string>
+
+    <!-- Vault Home -->
+    <string name="metric_protected">Chronione</string>
+    <string name="metric_active">Aktywne</string>
+    <string name="metric_alerts">Alerty</string>
+    <string name="supporter_short">Patron</string>
+    <string name="supporter_badge_label">Aktywny Patron</string>
+    <string name="status_queued_banner">%1$d w kolejce AI</string>
+    <string name="status_saved_locally_queued">Zapisano lokalnie • Kolejka AI</string>
+    <string name="search_placeholder">Szukaj sklepu, produktu lub nr seryjnego</string>
+    <string name="cd_clear_search">Wyczyść szukanie</string>
+    <string name="return_closed">Zamknięty</string>
+    <string name="return_today">Zwrot dziś</string>
+    <string name="return_days_short">Zwrot %1$dd</string>
+    <string name="warranty_months_short">Gwarancja %1$dm</string>
+    <string name="warranty_days_short">Gwarancja %1$dd</string>
+    <string name="empty_no_match_title">Brak pasujących paragonów</string>
+    <string name="empty_no_match_body">Zmień filtr lub wyczyść wyszukiwanie.</string>
+    <string name="empty_vault_title">Chroń swój pierwszy zakup</string>
+    <string name="empty_vault_body">Zeskanuj paragon lub dodaj zrzut ekranu. Alerty przypomną przed końcem zwrotu.</string>
+    <string name="action_scan_receipt">Skanuj paragon</string>
+
+    <!-- Onboarding -->
+    <string name="onboard_skip">Pomiń</string>
+    <string name="onboard_step_counter">Krok %1$d z %2$d</string>
+    <string name="onboard_continue">Dalej</string>
+    <string name="onboard_enter_vault">Otwórz Sejf</string>
+    <string name="cd_prev_slide">Poprzedni slajd</string>
+
+    <string name="onboard_1_eyebrow">SZYBKIE SKANOWANIE</string>
+    <string name="onboard_1_title">Zeskanuj, zanim tusz wyblaknie</string>
+    <string name="onboard_1_sub">Skanuj paragony, importuj zrzuty ekranu lub udostępniaj e-maile.</string>
+    <string name="onboard_1_feat_1">Lokalny OCR</string>
+    <string name="onboard_1_feat_2">Inteligentne AI</string>
+    <string name="onboard_1_feat_3">Szybkie pola</string>
+
+    <string name="onboard_2_eyebrow">OCHRONA TERMINÓW</string>
+    <string name="onboard_2_title">Nie przegap żadnego terminu</string>
+    <string name="onboard_2_sub">Śledź daty zwrotu i gwarancje dzięki wczesnym powiadomieniom.</string>
+    <string name="onboard_2_feat_1">Alerty zwrotu</string>
+    <string name="onboard_2_feat_2">Kalendarz</string>
+    <string name="onboard_2_feat_3">Zdjęcia dowodów</string>
+
+    <string name="onboard_3_eyebrow">NAJPIERW OFFLINE</string>
+    <string name="onboard_3_title">Prywatny sejf bez blokad</string>
+    <string name="onboard_3_sub">Paragony zostają na urządzeniu. Eksportuj CSV lub twórz reklamacje kiedy chcesz.</string>
+    <string name="onboard_3_feat_1">100% lokalnie</string>
+    <string name="onboard_3_feat_2">Wzory reklamacji</string>
+    <string name="onboard_3_feat_3">Eksport CSV</string>
+
+    <string name="onboard_prefs_title">Szybkie ustawienia</string>
+    <string name="pref_currency">Waluta</string>
+    <string name="pref_alert_lead">Wyprzedzenie alertu</string>
+    <string name="lead_days_chip">%1$dd przed</string>
+
+    <!-- Capture & Review -->
+    <string name="capture_title">Skanuj i importuj</string>
+    <string name="capture_subtitle">Skanuj paragony, importuj zrzuty lub wpisz ręcznie.</string>
+    <string name="capture_scanner_title">Skaner dokumentów</string>
+    <string name="capture_scanner_sub">Automatyczne przycinanie i odczyt QR.</string>
+    <string name="capture_photo_title">Importuj zdjęcie</string>
+    <string name="capture_photo_sub">Wybierz zrzuty ekranu prywatnie.</string>
+    <string name="capture_manual_title">Wpis ręczny</string>
+    <string name="capture_manual_sub">Szybki wpis z regułami sklepów.</string>
+    <string name="capture_paste_title">Wklej e-paragon</string>
+    <string name="capture_paste_sub">Wklej treść zamówienia lub udostępnij do ReceiptVault.</string>
+    <string name="capture_paste_label">Treść zamówienia</string>
+    <string name="capture_paste_placeholder">Sklep, produkt, kwota, data...</string>
+    <string name="action_extract">Wyodrębnij</string>
+    <string name="processing_ocr_note">Najpierw lokalny OCR i QR.</string>
+    <string name="error_process_title">Nie można przetworzyć obrazu</string>
+    <string name="action_enter_manually">Wpisz ręcznie</string>
+
+    <string name="tap_to_fill_label">Dotknij, aby wypełnić z OCR</string>
+    <string name="field_store">Sklep</string>
+    <string name="field_item">Produkt</string>
+    <string name="field_total">Kwota (%1$s)</string>
+    <string name="field_serial_opt">Nr seryjny / IMEI</string>
+    <string name="field_purchase_date">Data zakupu</string>
+    <string name="action_change">Zmień</string>
+    <string name="field_category">Kategoria</string>
+    <string name="field_return_window">Czas na zwrot</string>
+    <string name="chip_no_return">Brak</string>
+    <string name="chip_days">%1$dd</string>
+    <string name="chip_months">%1$dm</string>
+    <string name="chip_years">%1$dr</string>
+    <string name="return_deadline_preview">Koniec %1$s • Alert %2$dd przed</string>
+    <string name="field_warranty">Gwarancja</string>
+    <string name="warranty_covers_preview">Ochrona do %1$s</string>
+    <string name="field_notes">Notatki</string>
+    <string name="action_cancel">Anuluj</string>
+    <string name="action_save_vault">Zapisz</string>
+    <string name="action_set_date">Ustaw</string>
+    <string name="status_verified">Potwierdzono</string>
+    <string name="status_estimated">Szacowano</string>
+    <string name="status_estimated_tap">Szacowano • Dotknij</string>
+    <string name="saved_title">Zapisano w Sejfie</string>
+    <string name="saved_alert_armed">Alert ustawiony %1$dd przed %2$s.</string>
+    <string name="action_calendar">Kalendarz</string>
+    <string name="action_open_receipt">Otwórz</string>
+    <string name="action_scan_another">Skanuj kolejny</string>
+
+    <!-- Receipt Detail -->
+    <string name="detail_not_found">Nie znaleziono paragonu</string>
+    <string name="detail_back_vault">Wróć do Sejfu</string>
+    <string name="cd_edit_receipt">Edytuj</string>
+    <string name="cd_archive">Archiwizuj</string>
+    <string name="cd_restore">Przywróć</string>
+    <string name="cd_delete">Usuń</string>
+    <string name="cd_close">Zamknij</string>
+    <string name="detail_add_photo">Dodaj zdjęcie</string>
+    <string name="detail_attach_photo">Dołącz zdjęcie</string>
+    <string name="detail_purchased_meta">%1$s • %2$s</string>
+    <string name="detail_serial_line">Nr seryjny: %1$s</string>
+    <string name="detail_engine_line">Źródło: %1$s</string>
+    <string name="detail_deadlines_title">Terminy</string>
+    <string name="detail_no_return">Brak terminu zwrotu</string>
+    <string name="detail_closes_today">Dziś</string>
+    <string name="detail_days_left">Zostało %1$dd</string>
+    <string name="detail_expired">Wygasł</string>
+    <string name="action_add_calendar">Dodaj do kalendarza</string>
+    <string name="detail_alert_on">Alert %1$dd przed</string>
+    <string name="detail_alert_off">Alerty wył.</string>
+    <string name="action_find_store">Znajdź sklep</string>
+    <string name="action_draft_claim">Napisz reklamację</string>
+    <string name="detail_qr_title">QR / Kod kreskowy</string>
+    <string name="dialog_delete_title">Usunąć paragon?</string>
+    <string name="dialog_delete_body">Czy na pewno trwale usunąć %1$s?</string>
+    <string name="action_delete">Usuń</string>
+    <string name="claim_sheet_title">Zgłoszenie gwarancyjne</string>
+    <string name="claim_issue_label">Opisz usterkę</string>
+    <string name="claim_default_issue">Wada sprzętu w okresie gwarancji.</string>
+    <string name="claim_drafting">Tworzenie...</string>
+    <string name="claim_generate">Utwórz e-mail</string>
+    <string name="action_copy">Kopiuj</string>
+    <string name="action_share">Udostępnij</string>
+    <string name="claim_share_subject">Zgłoszenie gwarancyjne — %1$s</string>
+    <string name="edit_sheet_title">Edytuj paragon</string>
+    <string name="action_save_changes">Zapisz</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ustawienia</string>
+    <string name="action_support_dev">Wesprzyj rozwój</string>
+    <string name="settings_support_sub">Offline i bez reklam.</string>
+    <string name="settings_support_cta">Otwórz Centrum wsparcia</string>
+    <string name="settings_ai_title">Inteligentne rozpoznawanie</string>
+    <string name="settings_eco_title">Najpierw lokalnie (Eco)</string>
+    <string name="settings_eco_sub">Przetwarzaj lokalnie przed użyciem AI w chmurze.</string>
+    <string name="settings_sim_quota_title">Testuj kolejkę AI offline</string>
+    <string name="settings_sim_quota_sub">Symuluj kolejkę AI dla synchronizacji w tle.</string>
+    <string name="settings_queued_count">%1$d w kolejce AI</string>
+    <string name="action_process">Przetwórz</string>
+    <string name="settings_appearance">Motyw</string>
+    <string name="action_export_csv">Eksportuj CSV</string>
+    <string name="action_replay_tour">Przewodnik</string>
+    <string name="action_share_app">Udostępnij aplikację</string>
+    <string name="action_rate_app">Oceń aplikację</string>
+    <string name="csv_export_title">Eksport CSV ReceiptVault</string>
+
+    <!-- Support Development -->
+    <string name="support_hero_supporter">Dziękujemy, Patronie!</string>
+    <string name="support_hero_title">Niezależna i bez reklam</string>
+    <string name="support_hero_sub">Prywatna, offline, bez subskrypcji.</string>
+    <string name="support_vault_stats">%1$d paragonów • %2$d zapisów</string>
+    <string name="support_btn_paypal">Wesprzyj przez PayPal</string>
+    <string name="support_btn_kofi">Wesprzyj na Ko-fi</string>
+    <string name="support_paypal_title">PayPal i QR</string>
+    <string name="support_paypal_sub">Dotknij lub zeskanuj kod QR.</string>
+    <string name="support_any_amount">Inna</string>
+    <string name="support_custom_amount_label">Kwota (USD)</string>
+    <string name="support_open_paypal">Otwórz PayPal</string>
+    <string name="support_kofi_title">Słoik napiwków Ko-fi</string>
+    <string name="support_kofi_sub">Szybkie wsparcie bez konta.</string>
+    <string name="support_open_kofi">Otwórz Ko-fi</string>
+    <string name="support_play_title">Napiwek Google Play</string>
+    <string name="support_play_sub">Jednorazowe wsparcie w aplikacji.</string>
+    <string name="support_play_checking">Sprawdzanie Google Play...</string>
+    <string name="support_play_verified">Zweryfikowano — Odznaka odblokowana!</string>
+    <string name="support_badge_enabled">Odznaka Patrona aktywna</string>
+    <string name="support_badge_thanks">Dziękujemy za wsparcie ReceiptVault!</string>
+    <string name="support_honor_title">Wsparłeś przez PayPal lub Ko-fi?</string>
+    <string name="support_honor_sub">Odblokuj swoją odznakę Patrona.</string>
+    <string name="support_activate_badge">Aktywuj odznakę</string>
+    <string name="support_home_banner_title">ReceiptVault jest pomocny?</string>
+    <string name="support_home_banner_sub">Wesprzyj niezależny rozwój bez reklam.</string>
+    <string name="support_milestone_title">Chronisz już %1$d paragonów!</string>
+    <string name="support_postop_sub">Postaw autorowi kawę, jeśli aplikacja ułatwiła Ci dzień.</string>
+    <string name="action_support_short">Wesprzyj</string>
+
+    <!-- Auto Suggestions (Update / Rate / Share) -->
+    <string name="prompt_update_title">Dostępna aktualizacja</string>
+    <string name="prompt_update_body">ReceiptVault %1$s jest gotowy z poprawkami i ulepszeniami.</string>
+    <string name="prompt_rate_title">Podoba Ci się ReceiptVault?</string>
+    <string name="prompt_rate_body">Krótka ocena w Google Play bardzo wspiera niezależną aplikację.</string>
+    <string name="prompt_share_title">Udostępnij ReceiptVault</string>
+    <string name="prompt_share_body">Znasz kogoś, kto gubi paragony? Poleć mu ReceiptVault.</string>
+    <string name="action_update">Aktualizuj</string>
+    <string name="action_rate">Oceń</string>
+    <string name="action_later">Później</string>
+    <string name="action_dont_ask_again">Nie pytaj więcej</string>
+    <string name="share_app_subject">ReceiptVault</string>
+    <string name="share_app_message">Przechowuj paragony, terminy zwrotów i gwarancje offline z ReceiptVault: %1$s</string>
+
+    <!-- Status, Toasts & Notifications -->
+    <string name="processing_ocr">Skanowanie OCR i QR...</string>
+    <string name="processing_text">Analizowanie tekstu...</string>
+    <string name="error_read_image">Nie udało się odczytać obrazu.</string>
+    <string name="error_parse_text">Nie udało się przeanalizować tekstu.</string>
+    <string name="banner_manual">Wpis ręczny • dotknij tagów dla szybkich reguł</string>
+    <string name="banner_local_eco">Wyodrębniono lokalnie • 0 limitu AI</string>
+    <string name="banner_ai_done">Wyodrębniono przez AI</string>
+    <string name="banner_ai_queued">Zapisano lokalnie • Kolejka AI</string>
+    <string name="banner_local_fallback">Zapisano przez lokalny OCR</string>
+    <string name="banner_text_imported">Zaimportowano tekst • sprawdź dane</string>
+    <string name="default_store_name">Sklep</string>
+    <string name="default_item_title">Zakup</string>
+    <string name="toast_no_page">Nie zeskanowano paragonu.</string>
+    <string name="toast_scanner_fallback">Skaner niedostępny — otwieram wybór zdjęć.</string>
+    <string name="toast_no_calendar_app">Brak aplikacji kalendarza.</string>
+    <string name="toast_no_deadline">Brak ustawionego terminu.</string>
+    <string name="toast_no_maps_app">Brak aplikacji map.</string>
+    <string name="toast_notif_denied">Powiadomienia odrzucone — użyj Kalendarza.</string>
+    <string name="toast_claim_copied">Skopiowano zgłoszenie</string>
+    <string name="toast_opening_link">Otwieranie %1$s...</string>
+    <string name="toast_link_copied">Skopiowano link %1$s</string>
+    <string name="toast_invalid_link">Zablokowano nieprawidłowy link</string>
+    <string name="toast_updated">Zaktualizowano</string>
+    <string name="toast_archived">Zarchiwizowano</string>
+    <string name="toast_restored">Przywrócono</string>
+    <string name="toast_alerts_on">Alerty włączone</string>
+    <string name="toast_alerts_off">Alerty wstrzymane</string>
+    <string name="toast_photo_added">Dodano zdjęcie</string>
+    <string name="toast_deleted">Usunięto</string>
+    <string name="toast_claim_failed">Nie udało się utworzyć zgłoszenia</string>
+    <string name="toast_ai_scheduled">Zaplanowano AI dla %1$d elem.</string>
+    <string name="toast_ai_empty">Kolejka AI jest pusta</string>
+    <string name="toast_export_failed">Eksport nie powiódł się</string>
+    <string name="toast_supporter_unlocked">Odznaka Patrona odblokowana!</string>
+    <string name="notification_channel_deadlines_name">Alerty zwrotów i gwarancji</string>
+    <string name="notification_channel_deadlines_desc">Przypomnienia przed końcem zwrotu lub gwarancji</string>
+    <string name="notification_channel_ai_name">Kolejka AI</string>
+    <string name="notification_channel_ai_desc">Informacje po zakończeniu przetwarzania w tle</string>
+    <string name="notif_ai_done_title">Przetwarzanie AI zakończone</string>
+    <string name="notif_ai_done_body">Zaktualizowano %1$d paragonów o szczegóły gwarancji.</string>
+    <string name="notif_return_today">Zwrot kończy się dziś: %1$s</string>
+    <string name="notif_return_days">Zwrot za %1$dd: %2$s</string>
+    <string name="notif_return_body">%1$s (%2$s) — Dotknij, aby zobaczyć dowód.</string>
+    <string name="calendar_return_title">Termin zwrotu: %1$s (%2$s)</string>
+    <string name="calendar_warranty_title">Koniec gwarancji: %1$s (%2$s)</string>
+</resources>

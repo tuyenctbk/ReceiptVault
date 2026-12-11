@@ -1,0 +1,280 @@
+<resources>
+    <!-- Brand & Navigation -->
+    <string name="app_name">ReceiptVault</string>
+    <string name="tagline">Return &amp; Warranty Shield</string>
+    <string name="nav_vault">Vault</string>
+    <string name="nav_capture">Scan</string>
+    <string name="nav_settings">Settings</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_app_icon">ReceiptVault icon</string>
+
+    <!-- Filters, Categories & Theme -->
+    <string name="filter_active">Active</string>
+    <string name="filter_return_soon">Return Soon</string>
+    <string name="filter_warranties">Warranties</string>
+    <string name="filter_queued">AI Queue</string>
+    <string name="filter_archived">Archived</string>
+
+    <string name="cat_electronics">Electronics</string>
+    <string name="cat_appliances">Appliances</string>
+    <string name="cat_computing">Computing</string>
+    <string name="cat_audio">Audio</string>
+    <string name="cat_home">Home</string>
+    <string name="cat_apparel">Apparel</string>
+    <string name="cat_tools">Tools</string>
+    <string name="cat_health_fsa">Health / FSA</string>
+    <string name="cat_general">General</string>
+
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <!-- Vault Home -->
+    <string name="metric_protected">Protected</string>
+    <string name="metric_active">Active</string>
+    <string name="metric_alerts">Alerts</string>
+    <string name="supporter_short">Supporter</string>
+    <string name="supporter_badge_label">Active Supporter</string>
+    <string name="status_queued_banner">%1$d queued for AI polish</string>
+    <string name="status_saved_locally_queued">Saved locally • AI queued</string>
+    <string name="search_placeholder">Search store, item, or serial</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="return_closed">Closed</string>
+    <string name="return_today">Return today</string>
+    <string name="return_days_short">Return %1$dd</string>
+    <string name="warranty_months_short">Warranty %1$dm</string>
+    <string name="warranty_days_short">Warranty %1$dd</string>
+    <string name="empty_no_match_title">No matching receipts</string>
+    <string name="empty_no_match_body">Try another filter or clear search.</string>
+    <string name="empty_vault_title">Protect your first purchase</string>
+    <string name="empty_vault_body">Scan receipts or import screenshots. Alerts warn before return windows close.</string>
+    <string name="action_scan_receipt">Scan Receipt</string>
+
+    <!-- Onboarding -->
+    <string name="onboard_skip">Skip</string>
+    <string name="onboard_step_counter">Step %1$d of %2$d</string>
+    <string name="onboard_continue">Continue</string>
+    <string name="onboard_enter_vault">Open Vault</string>
+    <string name="cd_prev_slide">Previous slide</string>
+
+    <string name="onboard_1_eyebrow">INSTANT CAPTURE</string>
+    <string name="onboard_1_title">Scan before ink fades</string>
+    <string name="onboard_1_sub">Snap paper slips, import screenshots, or share order emails.</string>
+    <string name="onboard_1_feat_1">On-Device OCR</string>
+    <string name="onboard_1_feat_2">Smart AI</string>
+    <string name="onboard_1_feat_3">Tap-to-Fill</string>
+
+    <string name="onboard_2_eyebrow">DEADLINE SHIELD</string>
+    <string name="onboard_2_title">Never miss a deadline</string>
+    <string name="onboard_2_sub">Track verified return dates and warranty coverage with early alerts.</string>
+    <string name="onboard_2_feat_1">Return Alerts</string>
+    <string name="onboard_2_feat_2">Calendar Sync</string>
+    <string name="onboard_2_feat_3">Proof Photos</string>
+
+    <string name="onboard_3_eyebrow">OFFLINE FIRST</string>
+    <string name="onboard_3_title">Private vault, zero lock-in</string>
+    <string name="onboard_3_sub">Receipts stay on your device. Export CSV or draft claims anytime.</string>
+    <string name="onboard_3_feat_1">100% Local</string>
+    <string name="onboard_3_feat_2">Claim Drafts</string>
+    <string name="onboard_3_feat_3">CSV Export</string>
+
+    <string name="onboard_prefs_title">Quick preferences</string>
+    <string name="pref_currency">Currency</string>
+    <string name="pref_alert_lead">Alert lead time</string>
+    <string name="lead_days_chip">%1$dd before</string>
+
+    <!-- Capture & Review -->
+    <string name="capture_title">Scan &amp; Import</string>
+    <string name="capture_subtitle">Scan paper receipts, import screenshots, or enter manually.</string>
+    <string name="capture_scanner_title">Document Scanner</string>
+    <string name="capture_scanner_sub">Auto-crop receipts and read QR codes.</string>
+    <string name="capture_photo_title">Import Photo</string>
+    <string name="capture_photo_sub">Pick screenshots privately.</string>
+    <string name="capture_manual_title">Manual Entry</string>
+    <string name="capture_manual_sub">Quick entry with store rules.</string>
+    <string name="capture_paste_title">Paste E-Receipt</string>
+    <string name="capture_paste_sub">Paste order text or share into ReceiptVault.</string>
+    <string name="capture_paste_label">Order text</string>
+    <string name="capture_paste_placeholder">Store, item, total, date...</string>
+    <string name="action_extract">Extract</string>
+    <string name="processing_ocr_note">Running on-device OCR &amp; QR first.</string>
+    <string name="error_process_title">Couldn\'t process image</string>
+    <string name="action_enter_manually">Enter Manually</string>
+
+    <string name="tap_to_fill_label">Tap to fill from OCR</string>
+    <string name="field_store">Store</string>
+    <string name="field_item">Item</string>
+    <string name="field_total">Total (%1$s)</string>
+    <string name="field_serial_opt">Serial / IMEI</string>
+    <string name="field_purchase_date">Purchase Date</string>
+    <string name="action_change">Change</string>
+    <string name="field_category">Category</string>
+    <string name="field_return_window">Return Window</string>
+    <string name="chip_no_return">None</string>
+    <string name="chip_days">%1$dd</string>
+    <string name="chip_months">%1$dm</string>
+    <string name="chip_years">%1$dy</string>
+    <string name="return_deadline_preview">Ends %1$s • Alert %2$dd prior</string>
+    <string name="field_warranty">Warranty</string>
+    <string name="warranty_covers_preview">Covers until %1$s</string>
+    <string name="field_notes">Notes</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save_vault">Save</string>
+    <string name="action_set_date">Set</string>
+    <string name="status_verified">Verified</string>
+    <string name="status_estimated">Estimated</string>
+    <string name="status_estimated_tap">Estimated • Tap</string>
+    <string name="saved_title">Saved to Vault</string>
+    <string name="saved_alert_armed">Alert set %1$dd before %2$s.</string>
+    <string name="action_calendar">Calendar</string>
+    <string name="action_open_receipt">Open</string>
+    <string name="action_scan_another">Scan Another</string>
+
+    <!-- Receipt Detail -->
+    <string name="detail_not_found">Receipt not found</string>
+    <string name="detail_back_vault">Back to Vault</string>
+    <string name="cd_edit_receipt">Edit</string>
+    <string name="cd_archive">Archive</string>
+    <string name="cd_restore">Restore</string>
+    <string name="cd_delete">Delete</string>
+    <string name="cd_close">Close</string>
+    <string name="detail_add_photo">Add Photo</string>
+    <string name="detail_attach_photo">Attach Photo</string>
+    <string name="detail_purchased_meta">%1$s • %2$s</string>
+    <string name="detail_serial_line">Serial: %1$s</string>
+    <string name="detail_engine_line">Source: %1$s</string>
+    <string name="detail_deadlines_title">Deadlines</string>
+    <string name="detail_no_return">No return window</string>
+    <string name="detail_closes_today">Today</string>
+    <string name="detail_days_left">%1$dd left</string>
+    <string name="detail_expired">Expired</string>
+    <string name="action_add_calendar">Add to Calendar</string>
+    <string name="detail_alert_on">Alert %1$dd prior</string>
+    <string name="detail_alert_off">Alerts Off</string>
+    <string name="action_find_store">Find Store</string>
+    <string name="action_draft_claim">Draft Claim</string>
+    <string name="detail_qr_title">QR / Barcode</string>
+    <string name="dialog_delete_title">Delete receipt?</string>
+    <string name="dialog_delete_body">Permanently delete %1$s from your vault?</string>
+    <string name="action_delete">Delete</string>
+    <string name="claim_sheet_title">Warranty Claim</string>
+    <string name="claim_issue_label">Describe issue</string>
+    <string name="claim_default_issue">Hardware defect within warranty period.</string>
+    <string name="claim_drafting">Drafting...</string>
+    <string name="claim_generate">Generate Email</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_share">Share</string>
+    <string name="claim_share_subject">Warranty Claim — %1$s</string>
+    <string name="edit_sheet_title">Edit Receipt</string>
+    <string name="action_save_changes">Save</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="action_support_dev">Support Development</string>
+    <string name="settings_support_sub">Offline-first &amp; ad-free.</string>
+    <string name="settings_support_cta">Open Support Hub</string>
+    <string name="settings_ai_title">Smart Extraction</string>
+    <string name="settings_eco_title">On-Device First (Eco)</string>
+    <string name="settings_eco_sub">Extract locally before using cloud AI.</string>
+    <string name="settings_sim_quota_title">Test Offline AI Queue</string>
+    <string name="settings_sim_quota_sub">Simulate busy AI to test background sync.</string>
+    <string name="settings_queued_count">%1$d queued for AI</string>
+    <string name="action_process">Process</string>
+    <string name="settings_appearance">Theme</string>
+    <string name="action_export_csv">Export CSV</string>
+    <string name="action_replay_tour">Welcome Tour</string>
+    <string name="action_share_app">Share App</string>
+    <string name="action_rate_app">Rate App</string>
+    <string name="csv_export_title">Export ReceiptVault CSV</string>
+
+    <!-- Support Development -->
+    <string name="support_hero_supporter">Thank you, Supporter!</string>
+    <string name="support_hero_title">Indie &amp; Ad-Free</string>
+    <string name="support_hero_sub">Private, offline-first, zero paywalls.</string>
+    <string name="support_vault_stats">%1$d receipts • %2$d saves</string>
+    <string name="support_btn_paypal">Donate via PayPal</string>
+    <string name="support_btn_kofi">Support on Ko-fi</string>
+    <string name="support_paypal_title">PayPal &amp; QR</string>
+    <string name="support_paypal_sub">Tap or scan to tip directly.</string>
+    <string name="support_any_amount">Custom</string>
+    <string name="support_custom_amount_label">Amount (USD)</string>
+    <string name="support_open_paypal">Open PayPal</string>
+    <string name="support_kofi_title">Ko-fi Tip Jar</string>
+    <string name="support_kofi_sub">Quick tip, no account needed.</string>
+    <string name="support_open_kofi">Open Ko-fi</string>
+    <string name="support_play_title">Google Play Tip</string>
+    <string name="support_play_sub">One-time in-app support.</string>
+    <string name="support_play_checking">Checking Play Billing...</string>
+    <string name="support_play_verified">Tip verified — Supporter unlocked!</string>
+    <string name="support_badge_enabled">Supporter Badge Active</string>
+    <string name="support_badge_thanks">Thank you for backing ReceiptVault!</string>
+    <string name="support_honor_title">Tipped via PayPal or Ko-fi?</string>
+    <string name="support_honor_sub">Unlock your Supporter badge.</string>
+    <string name="support_activate_badge">Activate Badge</string>
+    <string name="support_home_banner_title">Finding ReceiptVault useful?</string>
+    <string name="support_home_banner_sub">Support ad-free indie development.</string>
+    <string name="support_milestone_title">%1$d receipts protected!</string>
+    <string name="support_postop_sub">Buy the developer a coffee if this saved your day.</string>
+    <string name="action_support_short">Support</string>
+
+    <!-- Auto Suggestions (Update / Rate / Share) -->
+    <string name="prompt_update_title">Update available</string>
+    <string name="prompt_update_body">ReceiptVault %1$s is ready with improvements and fixes.</string>
+    <string name="prompt_rate_title">Enjoying ReceiptVault?</string>
+    <string name="prompt_rate_body">A quick Play Store rating helps independent development.</string>
+    <string name="prompt_share_title">Share ReceiptVault</string>
+    <string name="prompt_share_body">Know someone who loses receipts? Share ReceiptVault with them.</string>
+    <string name="action_update">Update</string>
+    <string name="action_rate">Rate</string>
+    <string name="action_later">Later</string>
+    <string name="action_dont_ask_again">Don\'t ask again</string>
+    <string name="share_app_subject">ReceiptVault</string>
+    <string name="share_app_message">Track receipts, return windows, and warranties offline with ReceiptVault: %1$s</string>
+
+    <!-- Status, Toasts & Notifications -->
+    <string name="processing_ocr">Scanning OCR &amp; QR...</string>
+    <string name="processing_text">Parsing text...</string>
+    <string name="error_read_image">Could not read image.</string>
+    <string name="error_parse_text">Could not parse text.</string>
+    <string name="banner_manual">Manual entry • tap chips for quick rules</string>
+    <string name="banner_local_eco">Extracted on-device • 0 AI quota used</string>
+    <string name="banner_ai_done">Extracted with smart AI</string>
+    <string name="banner_ai_queued">Saved locally • AI queued</string>
+    <string name="banner_local_fallback">Saved with on-device OCR</string>
+    <string name="banner_text_imported">Imported text • ready to review</string>
+    <string name="default_store_name">Retailer</string>
+    <string name="default_item_title">Purchase</string>
+    <string name="toast_no_page">No receipt captured.</string>
+    <string name="toast_scanner_fallback">Scanner unavailable — opening Photo Picker.</string>
+    <string name="toast_no_calendar_app">No calendar app found.</string>
+    <string name="toast_no_deadline">No deadline set.</string>
+    <string name="toast_no_maps_app">No Maps app found.</string>
+    <string name="toast_notif_denied">Notifications denied — use Calendar export.</string>
+    <string name="toast_claim_copied">Claim copied</string>
+    <string name="toast_opening_link">Opening %1$s...</string>
+    <string name="toast_link_copied">%1$s link copied</string>
+    <string name="toast_invalid_link">Invalid link blocked</string>
+    <string name="toast_updated">Updated</string>
+    <string name="toast_archived">Archived</string>
+    <string name="toast_restored">Restored</string>
+    <string name="toast_alerts_on">Alerts enabled</string>
+    <string name="toast_alerts_off">Alerts paused</string>
+    <string name="toast_photo_added">Photo added</string>
+    <string name="toast_deleted">Deleted</string>
+    <string name="toast_claim_failed">Could not draft claim</string>
+    <string name="toast_ai_scheduled">Queued AI polish for %1$d item(s)</string>
+    <string name="toast_ai_empty">AI queue is empty</string>
+    <string name="toast_export_failed">Export failed</string>
+    <string name="toast_supporter_unlocked">Supporter badge unlocked!</string>
+    <string name="notification_channel_deadlines_name">Return &amp; Warranty Alerts</string>
+    <string name="notification_channel_deadlines_desc">Alerts before return or warranty deadlines</string>
+    <string name="notification_channel_ai_name">AI Polish Queue</string>
+    <string name="notification_channel_ai_desc">Updates when queued receipts finish</string>
+    <string name="notif_ai_done_title">AI polish complete</string>
+    <string name="notif_ai_done_body">%1$d receipt(s) updated with warranty details.</string>
+    <string name="notif_return_today">Return closes today: %1$s</string>
+    <string name="notif_return_days">Return closes in %1$dd: %2$s</string>
+    <string name="notif_return_body">%1$s (%2$s) — Tap to view proof.</string>
+    <string name="calendar_return_title">Return deadline: %1$s (%2$s)</string>
+    <string name="calendar_warranty_title">Warranty ends: %1$s (%2$s)</string>
+</resources>
