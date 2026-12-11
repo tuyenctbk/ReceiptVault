@@ -17,6 +17,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -45,12 +46,15 @@ import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -62,6 +66,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,7 +118,7 @@ import com.example.worker.VaultNotificationHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val SplashEmblemBg = Color(0xFF072D22)
+private val SplashEmblemBg = Color(0xFF08231C)
 
 private object Routes {
     const val VAULT = "vault"
@@ -160,11 +165,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val settings by vaultViewModel.settingsState.collectAsStateWithLifecycle()
-            var showBrandSplash by remember { mutableStateOf(true) }
+            var showBrandSplash by rememberSaveable { mutableStateOf(true) }
 
-            LaunchedEffect(Unit) {
-                delay(950)
-                showBrandSplash = false
+            LaunchedEffect(showBrandSplash) {
+                if (showBrandSplash) {
+                    delay(900)
+                    showBrandSplash = false
+                }
             }
 
             ReceiptVaultTheme(
@@ -342,8 +349,14 @@ private fun ReceiptVaultMainScaffold(
             floatingActionButton = {
                 AnimatedVisibility(
                     visible = currentRoute == Routes.VAULT,
-                    enter = fadeIn(tween(200)),
-                    exit = fadeOut(tween(150)),
+                    enter = scaleIn(
+                        initialScale = 0.8f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium,
+                        ),
+                    ) + fadeIn(tween(200)),
+                    exit = scaleOut(targetScale = 0.8f, animationSpec = tween(150)) + fadeOut(tween(150)),
                 ) {
                     FloatingActionButton(
                         onClick = {
@@ -363,28 +376,49 @@ private fun ReceiptVaultMainScaffold(
             },
             bottomBar = {
                 if (!useRail && !isSubScreenRoute) {
-                    NavigationBar {
-                        navItems.forEach { item ->
-                            val selected = currentRoute == item.route
-                            val label = stringResource(item.labelRes)
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = {
-                                    navController.navigate(item.route) {
-                                        popUpTo(Routes.VAULT) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
-                                icon = {
-                                    Icon(
-                                        imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                        contentDescription = label,
-                                    )
-                                },
-                                label = { Text(label) },
-                                modifier = Modifier.testTag(item.testTag),
-                            )
+                    Column {
+                        HorizontalDivider(
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.22f),
+                        )
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            tonalElevation = 0.dp,
+                        ) {
+                            navItems.forEach { item ->
+                                val selected = currentRoute == item.route
+                                val label = stringResource(item.labelRes)
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = {
+                                        navController.navigate(item.route) {
+                                            popUpTo(Routes.VAULT) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    icon = {
+                                        Icon(
+                                            imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                                            contentDescription = label,
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            text = label,
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                        )
+                                    },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    ),
+                                    modifier = Modifier.testTag(item.testTag),
+                                )
+                            }
                         }
                     }
                 }
@@ -396,7 +430,9 @@ private fun ReceiptVaultMainScaffold(
                     .padding(innerPadding),
             ) {
                 if (useRail && !isSubScreenRoute) {
-                    NavigationRail {
+                    NavigationRail(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                    ) {
                         navItems.forEach { item ->
                             val selected = currentRoute == item.route
                             val label = stringResource(item.labelRes)
@@ -416,6 +452,13 @@ private fun ReceiptVaultMainScaffold(
                                     )
                                 },
                                 label = { Text(label) },
+                                colors = NavigationRailItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                ),
                                 modifier = Modifier.testTag(item.testTag),
                             )
                         }
@@ -441,7 +484,9 @@ private fun ReceiptVaultMainScaffold(
                                 onSelectFilter = viewModel::setFilter,
                                 onSearchChange = viewModel::setSearchQuery,
                                 onReceiptClick = { id ->
-                                    navController.navigate(Routes.detail(id))
+                                    navController.navigate(Routes.detail(id)) {
+                                        launchSingleTop = true
+                                    }
                                 },
                                 onScanClick = {
                                     viewModel.resetCaptureState()
@@ -495,6 +540,9 @@ private fun ReceiptVaultMainScaffold(
                                 onCurrencyChange = viewModel::setDefaultCurrency,
                                 onThemeModeChange = viewModel::setThemeMode,
                                 onExportCsv = viewModel::exportCsv,
+                                onToastMessage = { msg ->
+                                    scope.launch { snackbarHostState.showSnackbar(msg) }
+                                },
                                 onOpenSupportScreen = {
                                     navController.navigate(Routes.SUPPORT_DEVELOPMENT) {
                                         launchSingleTop = true

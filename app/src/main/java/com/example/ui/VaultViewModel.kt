@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -51,8 +52,12 @@ data class VaultDashboardUiState(
     val activeCount: Int = 0,
     val urgentReturnCount: Int = 0,
     val queuedAiCount: Int = 0,
+    val returnSoonCount: Int = 0,
+    val warrantiesCount: Int = 0,
+    val archivedCount: Int = 0,
     val totalProtectedAmount: Double = 0.0,
     val primaryCurrency: String = "USD",
+    val otherCurrencyCount: Int = 0,
     val showHomeDonationBanner: Boolean = false,
     val supporterUnlocked: Boolean = false,
 )
@@ -105,7 +110,7 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), VaultSettingsState())
 
     val onboardingCompleted: StateFlow<Boolean?> = repository.settingsFlow
-        .combine(MutableStateFlow(Unit)) { settings, _ -> settings.onboardingCompleted }
+        .map { it.onboardingCompleted }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val donationState: StateFlow<DonationEngagementState> = repository.donationStateFlow
@@ -127,20 +132,31 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         val queuedCount = active.count {
             it.parsedExtractionStatus == ExtractionStatus.QUEUED_FOR_AI
         }
-        val totalProtected = active.sumOf { it.totalAmount }
+        val returnSoonList = active.filter {
+            it.returnDeadlineEpochDay != null && it.returnDeadlineEpochDay >= today
+        }.sortedBy { it.returnDeadlineEpochDay }
+        val warrantiesList = active.filter {
+            it.warrantyEndEpochDay != null && it.warrantyEndEpochDay >= today
+        }.sortedBy { it.warrantyEndEpochDay }
+        val archivedList = receipts.filter { it.archived }
+
+        val currencyGroups = active.groupBy { it.currency.uppercase() }
+        val primaryCurrency = when {
+            active.isEmpty() -> settings.defaultCurrency
+            currencyGroups.containsKey(settings.defaultCurrency.uppercase()) -> settings.defaultCurrency.uppercase()
+            else -> currencyGroups.maxByOrNull { it.value.size }?.key ?: settings.defaultCurrency
+        }
+        val totalProtected = currencyGroups[primaryCurrency]?.sumOf { it.totalAmount } ?: 0.0
+        val otherCurrencies = (currencyGroups.keys - primaryCurrency).size
 
         val byFilter = when (filter) {
             VaultFilter.ACTIVE -> active
-            VaultFilter.RETURN_SOON -> active.filter {
-                it.returnDeadlineEpochDay != null && it.returnDeadlineEpochDay >= today
-            }.sortedBy { it.returnDeadlineEpochDay }
-            VaultFilter.WARRANTIES -> active.filter {
-                it.warrantyEndEpochDay != null && it.warrantyEndEpochDay >= today
-            }.sortedBy { it.warrantyEndEpochDay }
+            VaultFilter.RETURN_SOON -> returnSoonList
+            VaultFilter.WARRANTIES -> warrantiesList
             VaultFilter.QUEUED -> active.filter {
                 it.parsedExtractionStatus == ExtractionStatus.QUEUED_FOR_AI
             }
-            VaultFilter.ARCHIVED -> receipts.filter { it.archived }
+            VaultFilter.ARCHIVED -> archivedList
         }
 
         val normalizedQuery = query.trim().lowercase()
@@ -148,10 +164,13 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
             byFilter
         } else {
             byFilter.filter { r ->
+                val localizedCategory = appContext.getString(r.parsedCategory.labelRes).lowercase()
                 r.storeName.lowercase().contains(normalizedQuery) ||
                     r.itemTitle.lowercase().contains(normalizedQuery) ||
+                    localizedCategory.contains(normalizedQuery) ||
                     r.parsedCategory.displayName.lowercase().contains(normalizedQuery) ||
-                    r.serialNumber.lowercase().contains(normalizedQuery)
+                    r.serialNumber.lowercase().contains(normalizedQuery) ||
+                    r.notes.lowercase().contains(normalizedQuery)
             }
         }
 
@@ -163,8 +182,12 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
             activeCount = active.size,
             urgentReturnCount = urgentCount,
             queuedAiCount = queuedCount,
+            returnSoonCount = returnSoonList.size,
+            warrantiesCount = warrantiesList.size,
+            archivedCount = archivedList.size,
             totalProtectedAmount = totalProtected,
-            primaryCurrency = active.firstOrNull()?.currency ?: settings.defaultCurrency,
+            primaryCurrency = primaryCurrency,
+            otherCurrencyCount = otherCurrencies,
             showHomeDonationBanner = DonationEngagementManager.shouldShowHomeBanner(donation),
             supporterUnlocked = donation.supporterUnlocked,
         )
@@ -174,13 +197,14 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repository.recordAppLaunch()
             val tracking = eventTracker.logEvent(AppEventType.APP_LAUNCH)
+            val isOnboarded = repository.getSettingsSnapshot().onboardingCompleted
             // On cold launch, SmartPromptEngine strictly forbids Rate/Share and only surfaces
             // Update if a genuine newer version was previously detected and cooldowns have passed.
             val candidate = SmartPromptEngine.evaluateSuggestion(
                 state = tracking,
                 trigger = PromptTriggerContext.APP_START,
                 currentVersionCode = BuildConfig.VERSION_CODE,
-                onboardingCompleted = onboardingCompleted.value == true,
+                onboardingCompleted = isOnboarded,
                 isUserBusy = false,
                 sessionPromptAlreadyShown = sessionPromptShown,
             )
@@ -327,7 +351,13 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun resetCaptureState() {
+        val current = _captureState.value
         _captureState.value = CaptureUiState.Idle
+        if (current is CaptureUiState.ReviewReady) {
+            viewModelScope.launch {
+                repository.discardDraft(current.receipt)
+            }
+        }
     }
 
     fun discardDraftAndReset(draft: ReceiptEntity?) {

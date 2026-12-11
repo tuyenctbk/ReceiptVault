@@ -277,4 +277,43 @@
     <string name="notif_return_body">%1$s (%2$s) — แตะเพื่อดูหลักฐาน</string>
     <string name="calendar_return_title">วันหมดเขตคืนสินค้า: %1$s (%2$s)</string>
     <string name="calendar_warranty_title">สิ้นสุดการรับประกัน: %1$s (%2$s)</string>
+
+    <!-- Engines, Policies, Billing & Localized Claim Fallback -->
+    <string name="status_extraction_ai">ดึงข้อมูลด้วย AI</string>
+    <string name="status_extraction_local">ดึงข้อมูลเร็วในเครื่อง</string>
+    <string name="status_extraction_queued">บันทึกในเครื่อง • รอคิว AI</string>
+    <string name="status_extraction_manual">กรอกเอง</string>
+    <string name="engine_ocr_fast">OCR ในเครื่อง</string>
+    <string name="engine_ocr_qr_fast">QR + OCR ในเครื่อง</string>
+    <string name="engine_ocr_fallback">OCR ในเครื่อง</string>
+    <string name="engine_ocr_ai_queued">ร่างในเครื่อง • รอคิว AI</string>
+    <string name="engine_shared_text_fast">ข้อความที่แชร์</string>
+    <string name="engine_shared_text_queued">ข้อความที่แชร์ • รอคิว AI</string>
+    <string name="engine_ocr_max_retries">OCR ในเครื่อง (ออฟไลน์)</string>
+    <string name="engine_ai_primary">Gemini AI</string>
+    <string name="engine_ai_fallback">Gemini AI (เร็ว)</string>
+    <string name="default_category_purchase">รายการซื้อ%1$s</string>
+    <string name="policy_estimated_rule">เกณฑ์โดยประมาณ %1$s (คืนได้ %2$d วัน)</string>
+    <string name="policy_return_warranty_summary">คืนได้ %1$d วัน • ประกัน %2$d เดือน</string>
+    <string name="policy_return_only_summary">คืนได้ภายใน %1$d วัน</string>
+    <string name="ai_error_empty">ไม่ได้รับข้อมูลจาก AI</string>
+    <string name="ai_error_timeout">AI หมดเวลาเชื่อมต่อ — จัดเข้าคิวพื้นหลังแล้ว</string>
+    <string name="ai_error_quota">โควตา AI เต็มชั่วคราว</string>
+    <string name="ai_error_unavailable">ไม่สามารถใช้การดึงข้อมูลด้วย AI ได้</string>
+    <string name="ai_error_simulated_quota">จำลองโควตาเต็ม — จัดเข้าคิวออฟไลน์แล้ว</string>
+    <string name="billing_session_required">Google Play Billing ต้องเปิดหน้าจอแอปอยู่ PayPal และ Ko-fi ยังใช้ได้</string>
+    <string name="billing_unavailable_device">อุปกรณ์นี้ไม่รองรับ Google Play Billing แต่ PayPal และ Ko-fi ยังใช้ได้</string>
+    <string name="billing_store_offline">Google Play Store ออฟไลน์อยู่ PayPal และ Ko-fi ยังใช้ได้</string>
+    <string name="billing_not_configured">ไม่พร้อมใช้งาน Google Play Billing ในรุ่นนี้ (%1$s)</string>
+    <string name="billing_products_unpublished">รายการสนับสนุนใน Play Store ยังไม่เปิดใช้งาน สามารถใช้ PayPal หรือ Ko-fi ได้</string>
+    <string name="billing_load_tiers_failed">ไม่สามารถโหลดระดับการสนับสนุนจาก Play Store (%1$s)</string>
+    <string name="billing_reconnecting">กำลังเชื่อมต่อ Google Play Billing ใหม่…</string>
+    <string name="billing_keep_foreground">โปรดเปิดแอปค้างไว้เพื่อดำเนินการชำระเงิน Google Play ให้เสร็จสิ้น</string>
+    <string name="billing_launch_failed">ไม่สามารถเปิด Play Billing ได้ (%1$s)</string>
+    <string name="billing_checkout_cancelled">ยกเลิกการชำระเงิน Google Play แล้ว</string>
+    <string name="billing_generic_error">ข้อผิดพลาดการชำระเงิน (%1$s)</string>
+    <string name="billing_purchase_pending">การซื้ออยู่ระหว่างรอการยืนยันใน Google Play</string>
+    <string name="billing_offline_short">ออฟไลน์</string>
+    <string name="claim_fallback_serial_line">\n• หมายเลขซีเรียล / IMEI: %1$s</string>
+    <string name="claim_fallback_draft">เรื่อง: ขอรับบริการเคลมประกัน — %1$s (%2$s)\n\nเรียน ฝ่ายบริการลูกค้า %2$s\n\nข้าพเจ้าขอติดต่อเพื่อขอรับความช่วยเหลือด้านการรับประกันสำหรับสินค้าต่อไปนี้:\n• สินค้า: %1$s\n• วันที่ซื้อ: %3$s\n• ยอดชำระ: %4$s%5$s\n\nรายละเอียดปัญหา:\n%6$s\n\nข้าพเจ้ามีหลักฐานการซื้อพร้อมแนบส่ง โปรดแจ้งขั้นตอนถัดไปสำหรับการซ่อม เปลี่ยนสินค้า หรือคืนเงิน\n\nขอขอบคุณ\n[ชื่อของคุณ]</string>
 </resources>

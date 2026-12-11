@@ -277,4 +277,43 @@
     <string name="notif_return_body">%1$s (%2$s) — タップしてレシートを確認。</string>
     <string name="calendar_return_title">返品期限: %1$s (%2$s)</string>
     <string name="calendar_warranty_title">保証終了: %1$s (%2$s)</string>
+
+    <!-- Engines, Policies, Billing & Localized Claim Fallback -->
+    <string name="status_extraction_ai">AI抽出済み</string>
+    <string name="status_extraction_local">端末内高速抽出</string>
+    <string name="status_extraction_queued">端末保存済み • AI待機中</string>
+    <string name="status_extraction_manual">手動入力</string>
+    <string name="engine_ocr_fast">端末内OCR</string>
+    <string name="engine_ocr_qr_fast">端末内QR + OCR</string>
+    <string name="engine_ocr_fallback">端末内OCR</string>
+    <string name="engine_ocr_ai_queued">端末下書き • AI待機中</string>
+    <string name="engine_shared_text_fast">共有テキスト</string>
+    <string name="engine_shared_text_queued">共有テキスト • AI待機中</string>
+    <string name="engine_ocr_max_retries">端末内OCR（オフライン）</string>
+    <string name="engine_ai_primary">Gemini AI</string>
+    <string name="engine_ai_fallback">Gemini AI（高速）</string>
+    <string name="default_category_purchase">%1$sの購入</string>
+    <string name="policy_estimated_rule">%1$sの推定条件（返品%2$d日）</string>
+    <string name="policy_return_warranty_summary">返品%1$d日 • 保証%2$dか月</string>
+    <string name="policy_return_only_summary">返品期限 %1$d日間</string>
+    <string name="ai_error_empty">AIからの応答が空でした</string>
+    <string name="ai_error_timeout">AIがタイムアウトしました — バックグラウンド待機中</string>
+    <string name="ai_error_quota">AIの利用上限に一時的に達しました</string>
+    <string name="ai_error_unavailable">AI抽出を利用できません</string>
+    <string name="ai_error_simulated_quota">利用上限シミュレーション — オフライン待機に追加</string>
+    <string name="billing_session_required">Google Play決済には画面表示が必要です。PayPalとKo-fiは利用できます。</string>
+    <string name="billing_unavailable_device">この端末ではGoogle Play決済を利用できません。PayPalとKo-fiは利用できます。</string>
+    <string name="billing_store_offline">Google Playストアがオフラインです。PayPalとKo-fiは利用できます。</string>
+    <string name="billing_not_configured">このビルドではGoogle Play決済を利用できません（%1$s）。</string>
+    <string name="billing_products_unpublished">Playストアのチップ項目はまだ公開されていません。PayPalとKo-fiをご利用ください。</string>
+    <string name="billing_load_tiers_failed">Playストアのプランを読み込めませんでした（%1$s）。</string>
+    <string name="billing_reconnecting">Google Play決済に再接続中…</string>
+    <string name="billing_keep_foreground">Google Play決済を完了するためアプリを表示したままにしてください。</string>
+    <string name="billing_launch_failed">Play決済を起動できませんでした（%1$s）。</string>
+    <string name="billing_checkout_cancelled">Google Play決済がキャンセルされました</string>
+    <string name="billing_generic_error">決済エラー（%1$s）</string>
+    <string name="billing_purchase_pending">Google Playで決済の確認待ちです</string>
+    <string name="billing_offline_short">オフライン</string>
+    <string name="claim_fallback_serial_line">\n• シリアル番号 / IMEI: %1$s</string>
+    <string name="claim_fallback_draft">件名: 保証サポートのお願い — %1$s（%2$s）\n\n%2$s カスタマーサポートご担当者様\n\n以下の購入品について保証サポートをお願いしたくご連絡いたしました。\n• 商品名: %1$s\n• 購入日: %3$s\n• お支払い金額: %4$s%5$s\n\n不具合の内容:\n%6$s\n\n購入証明（レシート）を添付可能です。修理・交換・返金の手続きについてご案内いただけますと幸いです。\n\nよろしくお願いいたします。\n[お名前]</string>
 </resources>

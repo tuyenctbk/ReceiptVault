@@ -277,4 +277,43 @@
     <string name="notif_return_body">%1$s (%2$s) — انقر لعرض الإثبات.</string>
     <string name="calendar_return_title">آخر موعد للإرجاع: %1$s (%2$s)</string>
     <string name="calendar_warranty_title">انتهاء الضمان: %1$s (%2$s)</string>
+
+    <!-- Engines, Policies, Billing & Localized Claim Fallback -->
+    <string name="status_extraction_ai">مستخرج بالذكاء الاصطناعي</string>
+    <string name="status_extraction_local">استخراج محلي سريع</string>
+    <string name="status_extraction_queued">محفوظ محلياً • بانتظار AI</string>
+    <string name="status_extraction_manual">إدخال يدوي</string>
+    <string name="engine_ocr_fast">OCR على الجهاز</string>
+    <string name="engine_ocr_qr_fast">QR + OCR على الجهاز</string>
+    <string name="engine_ocr_fallback">OCR على الجهاز</string>
+    <string name="engine_ocr_ai_queued">مسودة محلية • بانتظار AI</string>
+    <string name="engine_shared_text_fast">نص مشترك</string>
+    <string name="engine_shared_text_queued">نص مشترك • بانتظار AI</string>
+    <string name="engine_ocr_max_retries">OCR محلي (دون اتصال)</string>
+    <string name="engine_ai_primary">Gemini AI</string>
+    <string name="engine_ai_fallback">Gemini AI (سريع)</string>
+    <string name="default_category_purchase">مشتريات %1$s</string>
+    <string name="policy_estimated_rule">سياسة %1$s تقديرية (إرجاع %2$d يوم)</string>
+    <string name="policy_return_warranty_summary">إرجاع %1$d يوم • ضمان %2$d شهر</string>
+    <string name="policy_return_only_summary">مهلة إرجاع %1$d يوم</string>
+    <string name="ai_error_empty">استجابة AI فارغة</string>
+    <string name="ai_error_timeout">انتهت مهلة AI — تم الحفظ في قائمة الانتظار</string>
+    <string name="ai_error_quota">تم استنفاد حصة AI مؤقتاً</string>
+    <string name="ai_error_unavailable">الاستخراج بالذكاء الاصطناعي غير متاح</string>
+    <string name="ai_error_simulated_quota">محاكاة حد الحصة — في قائمة الانتظار دون اتصال</string>
+    <string name="billing_session_required">يتطلب Google Play Billing شاشة نشطة. يظل PayPal وKo-fi متاحين.</string>
+    <string name="billing_unavailable_device">Google Play Billing غير متاح على هذا الجهاز. يظل PayPal وKo-fi متاحين.</string>
+    <string name="billing_store_offline">متجر Google Play غير متصل حالياً. يظل PayPal وKo-fi متاحين.</string>
+    <string name="billing_not_configured">Google Play Billing غير متاح لهذا الإصدار (%1$s).</string>
+    <string name="billing_products_unpublished">خيارات الدعم في Play Store غير متاحة بعد. يظل PayPal وKo-fi متاحين.</string>
+    <string name="billing_load_tiers_failed">تعذر تحميل خيارات Play Store (%1$s).</string>
+    <string name="billing_reconnecting">جارٍ إعادة الاتصال بـ Google Play Billing…</string>
+    <string name="billing_keep_foreground">يرجى إبقاء التطبيق مفتوحاً لإكمال الدفع عبر Google Play.</string>
+    <string name="billing_launch_failed">تعذر فتح Play Billing (%1$s).</string>
+    <string name="billing_checkout_cancelled">تم إلغاء الدفع عبر Google Play</string>
+    <string name="billing_generic_error">خطأ في الفوترة (%1$s)</string>
+    <string name="billing_purchase_pending">عملية الشراء بانتظار التأكيد في Google Play</string>
+    <string name="billing_offline_short">دون اتصال</string>
+    <string name="claim_fallback_serial_line">\n• الرقم التسلسلي / IMEI: %1$s</string>
+    <string name="claim_fallback_draft">الموضوع: طلب دعم الضمان — %1$s (%2$s)\n\nمرحباً فريق دعم عملاء %2$s،\n\nأكتب إليكم لطلب مساعدة الضمان للمنتج التالي:\n• المنتج: %1$s\n• تاريخ الشراء: %3$s\n• المبلغ المدفوع: %4$s%5$s\n\nوصف المشكلة:\n%6$s\n\nلدي إثبات الشراء جاهز للإرفاق. يرجى إعلامي بالخطوات التالية للإصلاح أو الاستبدال أو الاسترداد.\n\nشكراً لكم،\n[اسمك]</string>
 </resources>

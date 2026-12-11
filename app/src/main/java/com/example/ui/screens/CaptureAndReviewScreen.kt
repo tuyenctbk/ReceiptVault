@@ -10,10 +10,14 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,8 +26,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -60,6 +66,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -70,6 +77,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,6 +85,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -338,16 +347,20 @@ private fun CaptureHubContent(
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Card(
                 modifier = Modifier
                     .weight(1f)
+                    .fillMaxHeight()
                     .clip(RoundedCornerShape(18.dp))
                     .clickable(onClick = onPickPhoto)
                     .testTag("capture_photo_picker_card"),
                 shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
                 Column(
@@ -371,10 +384,12 @@ private fun CaptureHubContent(
             Card(
                 modifier = Modifier
                     .weight(1f)
+                    .fillMaxHeight()
                     .clip(RoundedCornerShape(18.dp))
                     .clickable(onClick = onStartManual)
                     .testTag("capture_manual_entry_card"),
                 shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
                 Column(
@@ -403,6 +418,7 @@ private fun CaptureHubContent(
                 .clickable { showPasteBox = !showPasteBox }
                 .testTag("capture_paste_text_toggle"),
             shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         ) {
             Column(
@@ -465,13 +481,21 @@ private fun ReviewAndTapToFillForm(
     onCancel: () -> Unit,
 ) {
     val vaultColors = LocalVaultColors.current
+    val defaultStoreName = stringResource(R.string.default_store_name)
 
     var storeName by remember(initialReceipt.id) { mutableStateOf(initialReceipt.storeName) }
     var itemTitle by remember(initialReceipt.id) { mutableStateOf(initialReceipt.itemTitle) }
     var category by remember(initialReceipt.id) { mutableStateOf(initialReceipt.parsedCategory) }
+    var currency by remember(initialReceipt.id) { mutableStateOf(initialReceipt.currency.ifBlank { "USD" }) }
     var amountText by remember(initialReceipt.id) {
         mutableStateOf(
-            if (initialReceipt.totalAmount > 0.0) String.format(Locale.US, "%.2f", initialReceipt.totalAmount) else ""
+            if (initialReceipt.totalAmount > 0.0) {
+                if (initialReceipt.currency.equals("VND", ignoreCase = true)) {
+                    initialReceipt.totalAmount.toLong().toString()
+                } else {
+                    String.format(Locale.US, "%.2f", initialReceipt.totalAmount)
+                }
+            } else ""
         )
     }
     var purchaseDay by remember(initialReceipt.id) {
@@ -489,7 +513,7 @@ private fun ReviewAndTapToFillForm(
     var warrantyMonths by remember(initialReceipt.id) {
         mutableStateOf(
             initialReceipt.warrantyEndEpochDay?.let {
-                ((it - initialReceipt.purchaseDateEpochDay) / 30L).toInt().coerceAtLeast(0)
+                VaultDate.monthsBetween(initialReceipt.purchaseDateEpochDay, it)
             }
         )
     }
@@ -574,9 +598,16 @@ private fun ReviewAndTapToFillForm(
                                     onClick = {
                                         when (chip.kind) {
                                             TokenKind.AMOUNT -> {
-                                                val numeric = Regex("""\d+(?:[.,]\d{2})?""").find(chip.text)
-                                                    ?.value?.replace(",", ".")
-                                                if (numeric != null) amountText = numeric
+                                                val numericMatch = Regex("""\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?""")
+                                                    .find(chip.text)?.value
+                                                val parsed = numericMatch?.let { StorePolicyKnowledgeBase.parseLocalizedAmount(it) }
+                                                if (parsed != null) {
+                                                    amountText = if (currency.equals("VND", ignoreCase = true)) {
+                                                        parsed.toLong().toString()
+                                                    } else {
+                                                        String.format(Locale.US, "%.2f", parsed)
+                                                    }
+                                                }
                                             }
                                             TokenKind.SERIAL -> {
                                                 serialNumber = chip.text.substringAfter(":").trim()
@@ -587,7 +618,7 @@ private fun ReviewAndTapToFillForm(
                                                     .purchaseDateEpochDay
                                             }
                                             TokenKind.TEXT -> {
-                                                if (storeName.isBlank() || storeName == "Scanned Store") {
+                                                if (storeName.isBlank() || storeName == defaultStoreName) {
                                                     storeName = chip.text
                                                 } else {
                                                     itemTitle = chip.text
@@ -637,7 +668,7 @@ private fun ReviewAndTapToFillForm(
             OutlinedTextField(
                 value = amountText,
                 onValueChange = { amountText = it },
-                label = { Text(stringResource(R.string.field_total, initialReceipt.currency)) },
+                label = { Text(stringResource(R.string.field_total, currency)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier
@@ -653,6 +684,27 @@ private fun ReviewAndTapToFillForm(
                     .weight(1f)
                     .testTag("review_serial_input"),
             )
+        }
+
+        val currencyChoices = remember(initialReceipt.currency) {
+            (listOf("USD", "EUR", "GBP", "VND") + initialReceipt.currency.uppercase(Locale.US))
+                .filter { it.isNotBlank() }
+                .distinct()
+        }
+        val emeraldChipColors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(currencyChoices) { curr ->
+                FilterChip(
+                    selected = currency.equals(curr, ignoreCase = true),
+                    onClick = { currency = curr },
+                    label = { Text(curr, style = MonoChipStyle) },
+                    colors = emeraldChipColors,
+                    modifier = Modifier.testTag("review_currency_$curr"),
+                )
+            }
         }
 
         Surface(
@@ -710,12 +762,15 @@ private fun ReviewAndTapToFillForm(
                         if (!warrantyVerified) warrantyMonths = policy.warrantyMonths
                     },
                     label = { Text(stringResource(cat.labelRes)) },
+                    colors = emeraldChipColors,
                 )
             }
         }
 
         Card(
+            modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         ) {
             Column(
@@ -733,21 +788,28 @@ private fun ReviewAndTapToFillForm(
                     }
                 }
 
+                val returnPresets = remember(returnDays) {
+                    val base = listOf(7, 14, 15, 30, 60, 90, 180)
+                    val cur = returnDays
+                    if (cur != null && cur > 0 && cur !in base) (base + cur).sorted() else base
+                }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    listOf(7, 14, 15, 30, 60, 90, 180).forEach { days ->
+                    returnPresets.forEach { days ->
                         FilterChip(
                             selected = returnDays == days,
                             onClick = { returnDays = days },
                             label = { Text(stringResource(R.string.chip_days, days), style = MonoChipStyle) },
+                            colors = emeraldChipColors,
                         )
                     }
                     FilterChip(
                         selected = returnDays == null,
                         onClick = { returnDays = null },
                         label = { Text(stringResource(R.string.chip_no_return)) },
+                        colors = emeraldChipColors,
                     )
                 }
 
@@ -755,7 +817,7 @@ private fun ReviewAndTapToFillForm(
                     Text(
                         text = stringResource(
                             R.string.return_deadline_preview,
-                            VaultDate.formatIso(VaultDate.plusDays(purchaseDay, d)),
+                            VaultDate.formatShort(VaultDate.plusDays(purchaseDay, d)),
                             alertLeadDays,
                         ),
                         style = MaterialTheme.typography.bodySmall,
@@ -774,20 +836,26 @@ private fun ReviewAndTapToFillForm(
                     }
                 }
 
+                val warrantyPresets = remember(warrantyMonths) {
+                    val base = listOf(0, 6, 12, 24, 36)
+                    val cur = warrantyMonths ?: 0
+                    if (cur > 0 && cur !in base) (base + cur).sorted() else base
+                }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    listOf(0, 6, 12, 24, 36).forEach { months ->
-                        val chipLabel = when (months) {
-                            0 -> stringResource(R.string.chip_no_return)
-                            6 -> stringResource(R.string.chip_months, 6)
-                            else -> stringResource(R.string.chip_years, months / 12)
+                    warrantyPresets.forEach { months ->
+                        val chipLabel = when {
+                            months == 0 -> stringResource(R.string.chip_no_return)
+                            months % 12 == 0 -> stringResource(R.string.chip_years, months / 12)
+                            else -> stringResource(R.string.chip_months, months)
                         }
                         FilterChip(
                             selected = (warrantyMonths ?: 0) == months,
                             onClick = { warrantyMonths = if (months == 0) null else months },
                             label = { Text(chipLabel, style = MonoChipStyle) },
+                            colors = emeraldChipColors,
                         )
                     }
                 }
@@ -796,7 +864,7 @@ private fun ReviewAndTapToFillForm(
                     Text(
                         text = stringResource(
                             R.string.warranty_covers_preview,
-                            VaultDate.formatIso(VaultDate.plusMonths(purchaseDay, months)),
+                            VaultDate.formatShort(VaultDate.plusMonths(purchaseDay, months)),
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
@@ -827,7 +895,7 @@ private fun ReviewAndTapToFillForm(
             }
             Button(
                 onClick = {
-                    val amount = amountText.replace(",", ".").toDoubleOrNull() ?: 0.0
+                    val amount = StorePolicyKnowledgeBase.parseLocalizedAmount(amountText) ?: 0.0
                     val rDay = returnDays?.let { VaultDate.plusDays(purchaseDay, it) }
                     val wDay = warrantyMonths?.takeIf { it > 0 }?.let { VaultDate.plusMonths(purchaseDay, it) }
                     onSave(
@@ -836,6 +904,7 @@ private fun ReviewAndTapToFillForm(
                             itemTitle = itemTitle,
                             category = category.name,
                             totalAmount = amount,
+                            currency = currency,
                             purchaseDateEpochDay = purchaseDay,
                             returnDeadlineEpochDay = rDay,
                             returnDateVerified = returnVerified,
@@ -890,6 +959,7 @@ private fun PolicyTruthPill(
     onToggle: () -> Unit,
 ) {
     val vaultColors = LocalVaultColors.current
+    val defaultStoreName = stringResource(R.string.default_store_name)
     val tint = if (verified) vaultColors.verified else vaultColors.warning
     Surface(
         shape = RoundedCornerShape(99.dp),
@@ -932,6 +1002,17 @@ private fun SavedSuccessContent(
 ) {
     val context = LocalContext.current
     val vaultColors = LocalVaultColors.current
+    val defaultStoreName = stringResource(R.string.default_store_name)
+    val badgeScale = remember { Animatable(0.55f) }
+    LaunchedEffect(Unit) {
+        badgeScale.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow,
+            ),
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -944,7 +1025,8 @@ private fun SavedSuccessContent(
         Spacer(Modifier.height(12.dp))
         Box(
             modifier = Modifier
-                .size(72.dp)
+                .size(76.dp)
+                .scale(badgeScale.value)
                 .clip(CircleShape)
                 .background(vaultColors.verified.copy(alpha = 0.16f)),
             contentAlignment = Alignment.Center,
@@ -953,7 +1035,7 @@ private fun SavedSuccessContent(
                 imageVector = Icons.Filled.CheckCircle,
                 contentDescription = null,
                 tint = vaultColors.verified,
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(44.dp),
             )
         }
 
@@ -962,14 +1044,14 @@ private fun SavedSuccessContent(
             style = MaterialTheme.typography.headlineMedium,
         )
         Text(
-            text = "${receipt.storeName} • ${receipt.itemTitle}",
+            text = stringResource(R.string.receipt_store_item_sep, receipt.storeName, receipt.itemTitle),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary,
         )
 
         receipt.returnDeadlineEpochDay?.let { epoch ->
             Text(
-                text = stringResource(R.string.saved_alert_armed, alertLeadDays, VaultDate.formatIso(epoch)),
+                text = stringResource(R.string.saved_alert_armed, alertLeadDays, VaultDate.formatShort(epoch)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

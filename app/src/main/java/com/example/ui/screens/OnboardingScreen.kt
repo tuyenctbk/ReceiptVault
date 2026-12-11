@@ -273,6 +273,7 @@ fun OnboardingScreen(
                 val spec = pages[pageIndex]
                 val pageOffset = ((pagerState.currentPage - pageIndex) +
                     pagerState.currentPageOffsetFraction).absoluteValue
+                val isPrefsPage = pageIndex == pages.lastIndex
 
                 Column(
                     modifier = Modifier
@@ -280,7 +281,11 @@ fun OnboardingScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = if (isPrefsPage) {
+                        Arrangement.spacedBy(12.dp)
+                    } else {
+                        Arrangement.spacedBy(18.dp, Alignment.CenterVertically)
+                    },
                 ) {
                     // Parallax Framed Illustration Card
                     Card(
@@ -291,7 +296,7 @@ fun OnboardingScreen(
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(248.dp)
+                            .height(if (isPrefsPage) 168.dp else 284.dp)
                             .graphicsLayer {
                                 val scale = lerp(0.92f, 1f, 1f - pageOffset.coerceIn(0f, 1f))
                                 scaleX = scale
@@ -398,8 +403,8 @@ fun OnboardingScreen(
                                 ),
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 Text(
                                     text = stringResource(R.string.onboard_prefs_title),
@@ -413,7 +418,7 @@ fun OnboardingScreen(
                                 )
                                 FlowRow(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     listOf("USD", "EUR", "GBP", "VND").forEach { curr ->
                                         FilterChip(
@@ -422,6 +427,7 @@ fun OnboardingScreen(
                                             label = { Text(curr, style = MonoChipStyle) },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                             ),
                                             modifier = Modifier.testTag("onboarding_currency_$curr"),
                                         )
@@ -434,7 +440,7 @@ fun OnboardingScreen(
                                 )
                                 FlowRow(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     listOf(1, 3, 5, 7).forEach { days ->
                                         FilterChip(
@@ -443,6 +449,7 @@ fun OnboardingScreen(
                                             label = { Text(stringResource(R.string.lead_days_chip, days), style = MonoChipStyle) },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                             ),
                                             modifier = Modifier.testTag("onboarding_lead_${days}d"),
                                         )

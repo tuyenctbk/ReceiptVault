@@ -8,8 +8,12 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,8 +60,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -68,15 +76,21 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -88,10 +102,13 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.example.R
+import com.example.data.ReceiptCategory
 import com.example.data.ReceiptEntity
+import com.example.data.StorePolicyKnowledgeBase
 import com.example.ui.ClaimDraftUiState
 import com.example.ui.theme.LocalVaultColors
 import com.example.ui.theme.MonoAmountStyle
+import com.example.ui.theme.MonoChipStyle
 import com.example.util.VaultDate
 import com.example.util.copyToClipboard
 import com.example.util.findActivity
@@ -123,6 +140,13 @@ fun ReceiptDetailScreen(
     val defaultIssue = stringResource(R.string.claim_default_issue)
 
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var isDeleting by remember { mutableStateOf(false) }
+    var lastLoadedReceipt by remember { mutableStateOf<ReceiptEntity?>(null) }
+    if (receipt != null) {
+        lastLoadedReceipt = receipt
+    }
+    val activeReceipt = receipt ?: if (isDeleting) lastLoadedReceipt else null
+
     var showClaimSheet by remember { mutableStateOf(false) }
     var showEditSheet by remember { mutableStateOf(false) }
     var fullscreenPhotoUri by remember { mutableStateOf<String?>(null) }
@@ -131,24 +155,24 @@ fun ReceiptDetailScreen(
     val extraPhotoLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri ->
-        if (uri != null && receipt != null) {
-            onAddExtraPhoto(receipt.id, uri)
+        if (uri != null && activeReceipt != null) {
+            onAddExtraPhoto(activeReceipt.id, uri)
         }
     }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { granted ->
-        if (receipt != null) {
+        if (activeReceipt != null) {
             if (granted) {
-                onToggleAlert(receipt)
+                onToggleAlert(activeReceipt)
             } else {
                 onToastMessage(context.getString(R.string.toast_notif_denied))
             }
         }
     }
 
-    if (receipt == null) {
+    if (activeReceipt == null) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -163,7 +187,8 @@ fun ReceiptDetailScreen(
         return
     }
 
-    val today = remember { VaultDate.todayEpochDay() }
+    val receipt = activeReceipt
+    val today = remember(receipt.id, receipt.updatedAtMillis) { VaultDate.todayEpochDay() }
     val allPhotos = remember(receipt.imageUri, receipt.extraAttachmentUris) {
         buildList {
             if (receipt.imageUri.isNotBlank()) add(receipt.imageUri)
@@ -269,7 +294,9 @@ fun ReceiptDetailScreen(
             }
 
             Card(
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
                 Column(
@@ -290,7 +317,7 @@ fun ReceiptDetailScreen(
                                 text = stringResource(
                                     R.string.detail_purchased_meta,
                                     stringResource(receipt.parsedCategory.labelRes),
-                                    VaultDate.formatIso(receipt.purchaseDateEpochDay),
+                                    VaultDate.formatShort(receipt.purchaseDateEpochDay),
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -311,8 +338,11 @@ fun ReceiptDetailScreen(
                         )
                     }
 
+                    val engineLabel = receipt.extractionEngineUsed.ifBlank {
+                        stringResource(receipt.parsedExtractionStatus.labelRes)
+                    }
                     Text(
-                        text = stringResource(R.string.detail_engine_line, receipt.extractionEngineUsed),
+                        text = stringResource(R.string.detail_engine_line, engineLabel),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -320,7 +350,9 @@ fun ReceiptDetailScreen(
             }
 
             Card(
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
                 Column(
@@ -339,7 +371,7 @@ fun ReceiptDetailScreen(
                         }
                         DeadlineRow(
                             label = stringResource(R.string.field_return_window),
-                            dateText = VaultDate.formatIso(epoch),
+                            dateText = VaultDate.formatShort(epoch),
                             countdown = when {
                                 daysLeft < 0 -> stringResource(R.string.return_closed)
                                 daysLeft == 0L -> stringResource(R.string.detail_closes_today)
@@ -354,7 +386,7 @@ fun ReceiptDetailScreen(
                         val daysLeft = epoch - today
                         DeadlineRow(
                             label = stringResource(R.string.field_warranty),
-                            dateText = VaultDate.formatIso(epoch),
+                            dateText = VaultDate.formatShort(epoch),
                             countdown = if (daysLeft < 0) stringResource(R.string.detail_expired)
                             else stringResource(R.string.detail_days_left, daysLeft),
                             verified = receipt.warrantyDateVerified,
@@ -501,6 +533,7 @@ fun ReceiptDetailScreen(
                 TextButton(
                     onClick = {
                         showDeleteConfirm = false
+                        isDeleting = true
                         onDelete(receipt.id)
                         onBack()
                     }
@@ -606,8 +639,40 @@ fun ReceiptDetailScreen(
     if (showEditSheet) {
         var editStore by remember(receipt.id, receipt.updatedAtMillis) { mutableStateOf(receipt.storeName) }
         var editItem by remember(receipt.id, receipt.updatedAtMillis) { mutableStateOf(receipt.itemTitle) }
+        var editCategory by remember(receipt.id, receipt.updatedAtMillis) { mutableStateOf(receipt.parsedCategory) }
+        var editCurrency by remember(receipt.id, receipt.updatedAtMillis) { mutableStateOf(receipt.currency.ifBlank { "USD" }) }
         var editAmount by remember(receipt.id, receipt.updatedAtMillis) {
-            mutableStateOf(String.format(Locale.US, "%.2f", receipt.totalAmount))
+            mutableStateOf(
+                if (receipt.currency.equals("VND", ignoreCase = true)) {
+                    receipt.totalAmount.toLong().toString()
+                } else {
+                    String.format(Locale.US, "%.2f", receipt.totalAmount)
+                }
+            )
+        }
+        var editPurchaseDay by remember(receipt.id, receipt.updatedAtMillis) {
+            mutableStateOf(receipt.purchaseDateEpochDay)
+        }
+        var showEditDatePicker by remember { mutableStateOf(false) }
+        var editReturnDays by remember(receipt.id, receipt.updatedAtMillis) {
+            mutableStateOf(
+                receipt.returnDeadlineEpochDay?.let {
+                    (it - receipt.purchaseDateEpochDay).toInt().coerceAtLeast(0)
+                }
+            )
+        }
+        var editReturnVerified by remember(receipt.id, receipt.updatedAtMillis) {
+            mutableStateOf(receipt.returnDateVerified)
+        }
+        var editWarrantyMonths by remember(receipt.id, receipt.updatedAtMillis) {
+            mutableStateOf(
+                receipt.warrantyEndEpochDay?.let {
+                    VaultDate.monthsBetween(receipt.purchaseDateEpochDay, it)
+                }
+            )
+        }
+        var editWarrantyVerified by remember(receipt.id, receipt.updatedAtMillis) {
+            mutableStateOf(receipt.warrantyDateVerified)
         }
         var editSerial by remember(receipt.id, receipt.updatedAtMillis) { mutableStateOf(receipt.serialNumber) }
         var editNotes by remember(receipt.id, receipt.updatedAtMillis) { mutableStateOf(receipt.notes) }
@@ -640,7 +705,7 @@ fun ReceiptDetailScreen(
                     OutlinedTextField(
                         value = editAmount,
                         onValueChange = { editAmount = it },
-                        label = { Text(stringResource(R.string.field_total, receipt.currency)) },
+                        label = { Text(stringResource(R.string.field_total, editCurrency)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f).testTag("edit_amount_input"),
@@ -653,6 +718,136 @@ fun ReceiptDetailScreen(
                         modifier = Modifier.weight(1f).testTag("edit_serial_input"),
                     )
                 }
+
+                val editChipColors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                val currencyChoices = remember(receipt.currency) {
+                    (listOf("USD", "EUR", "GBP", "VND") + receipt.currency.uppercase(Locale.US))
+                        .filter { it.isNotBlank() }
+                        .distinct()
+                }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(currencyChoices) { curr ->
+                        FilterChip(
+                            selected = editCurrency.equals(curr, ignoreCase = true),
+                            onClick = { editCurrency = curr },
+                            label = { Text(curr, style = MonoChipStyle) },
+                            colors = editChipColors,
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { showEditDatePicker = true },
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column {
+                            Text(stringResource(R.string.field_purchase_date), style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                text = VaultDate.formatShort(editPurchaseDay),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.action_change),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+
+                Text(stringResource(R.string.field_category), style = MaterialTheme.typography.labelLarge)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(ReceiptCategory.entries) { cat ->
+                        FilterChip(
+                            selected = editCategory == cat,
+                            onClick = { editCategory = cat },
+                            label = { Text(stringResource(cat.labelRes)) },
+                            colors = editChipColors,
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.field_return_window), style = MaterialTheme.typography.labelLarge)
+                    DetailTruthChip(verified = editReturnVerified) { editReturnVerified = !editReturnVerified }
+                }
+                val editReturnPresets = remember(editReturnDays) {
+                    val base = listOf(7, 14, 15, 30, 60, 90, 180)
+                    val cur = editReturnDays
+                    if (cur != null && cur > 0 && cur !in base) (base + cur).sorted() else base
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    editReturnPresets.forEach { days ->
+                        FilterChip(
+                            selected = editReturnDays == days,
+                            onClick = { editReturnDays = days },
+                            label = { Text(stringResource(R.string.chip_days, days), style = MonoChipStyle) },
+                            colors = editChipColors,
+                        )
+                    }
+                    FilterChip(
+                        selected = editReturnDays == null,
+                        onClick = { editReturnDays = null },
+                        label = { Text(stringResource(R.string.chip_no_return)) },
+                        colors = editChipColors,
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.field_warranty), style = MaterialTheme.typography.labelLarge)
+                    DetailTruthChip(verified = editWarrantyVerified) { editWarrantyVerified = !editWarrantyVerified }
+                }
+                val editWarrantyPresets = remember(editWarrantyMonths) {
+                    val base = listOf(0, 6, 12, 24, 36)
+                    val cur = editWarrantyMonths ?: 0
+                    if (cur > 0 && cur !in base) (base + cur).sorted() else base
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    editWarrantyPresets.forEach { months ->
+                        val chipLabel = when {
+                            months == 0 -> stringResource(R.string.chip_no_return)
+                            months % 12 == 0 -> stringResource(R.string.chip_years, months / 12)
+                            else -> stringResource(R.string.chip_months, months)
+                        }
+                        FilterChip(
+                            selected = (editWarrantyMonths ?: 0) == months,
+                            onClick = { editWarrantyMonths = if (months == 0) null else months },
+                            label = { Text(chipLabel, style = MonoChipStyle) },
+                            colors = editChipColors,
+                        )
+                    }
+                }
+
                 OutlinedTextField(
                     value = editNotes,
                     onValueChange = { editNotes = it },
@@ -662,12 +857,23 @@ fun ReceiptDetailScreen(
                 )
                 Button(
                     onClick = {
-                        val parsedAmount = editAmount.replace(",", ".").toDoubleOrNull() ?: receipt.totalAmount
+                        val parsedAmount = StorePolicyKnowledgeBase.parseLocalizedAmount(editAmount)
+                            ?: receipt.totalAmount
+                        val nextReturnDay = editReturnDays?.let { VaultDate.plusDays(editPurchaseDay, it) }
+                        val nextWarrantyDay = editWarrantyMonths?.takeIf { it > 0 }
+                            ?.let { VaultDate.plusMonths(editPurchaseDay, it) }
                         onUpdateReceipt(
                             receipt.copy(
                                 storeName = editStore.trim().ifBlank { receipt.storeName },
                                 itemTitle = editItem.trim().ifBlank { receipt.itemTitle },
+                                category = editCategory.name,
+                                currency = editCurrency,
                                 totalAmount = parsedAmount,
+                                purchaseDateEpochDay = editPurchaseDay,
+                                returnDeadlineEpochDay = nextReturnDay,
+                                returnDateVerified = editReturnVerified,
+                                warrantyEndEpochDay = nextWarrantyDay,
+                                warrantyDateVerified = editWarrantyVerified,
                                 serialNumber = editSerial.trim(),
                                 notes = editNotes.trim(),
                             )
@@ -680,9 +886,39 @@ fun ReceiptDetailScreen(
                 }
             }
         }
+
+        if (showEditDatePicker) {
+            val editDateState = rememberDatePickerState(
+                initialSelectedDateMillis = VaultDate.epochDayToUtcMillis(editPurchaseDay)
+            )
+            DatePickerDialog(
+                onDismissRequest = { showEditDatePicker = false },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            editDateState.selectedDateMillis?.let { millis ->
+                                editPurchaseDay = VaultDate.utcMillisToEpochDay(millis)
+                            }
+                            showEditDatePicker = false
+                        }
+                    ) {
+                        Text(stringResource(R.string.action_set_date))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showEditDatePicker = false }) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
+                },
+            ) {
+                DatePicker(state = editDateState)
+            }
+        }
     }
 
     fullscreenPhotoUri?.let { photoUri ->
+        var scale by remember(photoUri) { mutableFloatStateOf(1f) }
+        var offset by remember(photoUri) { mutableStateOf(Offset.Zero) }
         Dialog(
             onDismissRequest = { fullscreenPhotoUri = null },
             properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -690,7 +926,30 @@ fun ReceiptDetailScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.94f)),
+                    .background(Color.Black.copy(alpha = 0.95f))
+                    .pointerInput(photoUri) {
+                        detectTransformGestures { _, pan, zoom, _ ->
+                            val nextScale = (scale * zoom).coerceIn(1f, 4f)
+                            scale = nextScale
+                            offset = if (nextScale > 1f) {
+                                offset + pan
+                            } else {
+                                Offset.Zero
+                            }
+                        }
+                    }
+                    .pointerInput(photoUri) {
+                        detectTapGestures(
+                            onDoubleTap = {
+                                if (scale > 1.2f) {
+                                    scale = 1f
+                                    offset = Offset.Zero
+                                } else {
+                                    scale = 2.4f
+                                }
+                            },
+                        )
+                    },
             ) {
                 AsyncImage(
                     model = Uri.parse(photoUri),
@@ -698,7 +957,13 @@ fun ReceiptDetailScreen(
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(16.dp),
+                        .padding(16.dp)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                            translationX = offset.x
+                            translationY = offset.y
+                        },
                 )
                 IconButton(
                     onClick = { fullscreenPhotoUri = null },
@@ -716,6 +981,41 @@ fun ReceiptDetailScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun DetailTruthChip(
+    verified: Boolean,
+    onToggle: () -> Unit,
+) {
+    val vaultColors = LocalVaultColors.current
+    val tint = if (verified) vaultColors.verified else vaultColors.warning
+    Surface(
+        shape = RoundedCornerShape(99.dp),
+        color = tint.copy(alpha = 0.14f),
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .clip(RoundedCornerShape(99.dp))
+            .clickable(onClick = onToggle),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                imageVector = if (verified) Icons.Filled.VerifiedUser else Icons.Filled.WarningAmber,
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(14.dp),
+            )
+            Text(
+                text = stringResource(if (verified) R.string.status_verified else R.string.status_estimated_tap),
+                style = MaterialTheme.typography.labelSmall,
+                color = tint,
+            )
         }
     }
 }
@@ -748,7 +1048,7 @@ private fun DeadlineRow(
                 )
             }
             Text(
-                text = "$dateText ($truthLabel)",
+                text = stringResource(R.string.detail_date_truth, dateText, truthLabel),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

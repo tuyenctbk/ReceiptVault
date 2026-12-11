@@ -277,4 +277,43 @@
     <string name="notif_return_body">%1$s (%2$s) — Chạm để xem chứng từ.</string>
     <string name="calendar_return_title">Hạn đổi trả: %1$s (%2$s)</string>
     <string name="calendar_warranty_title">Hết bảo hành: %1$s (%2$s)</string>
+
+    <!-- Engines, Policies, Billing & Localized Claim Fallback -->
+    <string name="status_extraction_ai">AI đã trích xuất</string>
+    <string name="status_extraction_local">Xử lý nhanh trên máy</string>
+    <string name="status_extraction_queued">Đã lưu máy • Đang chờ AI</string>
+    <string name="status_extraction_manual">Nhập thủ công</string>
+    <string name="engine_ocr_fast">OCR trên máy</string>
+    <string name="engine_ocr_qr_fast">QR + OCR trên máy</string>
+    <string name="engine_ocr_fallback">OCR trên máy</string>
+    <string name="engine_ocr_ai_queued">Bản nháp • Chờ AI</string>
+    <string name="engine_shared_text_fast">Văn bản chia sẻ</string>
+    <string name="engine_shared_text_queued">Văn bản chia sẻ • Chờ AI</string>
+    <string name="engine_ocr_max_retries">OCR trên máy (Ngoại tuyến)</string>
+    <string name="engine_ai_primary">Gemini AI</string>
+    <string name="engine_ai_fallback">Gemini AI (Nhanh)</string>
+    <string name="default_category_purchase">Đơn mua %1$s</string>
+    <string name="policy_estimated_rule">Ước tính nhóm %1$s (đổi trả %2$d ngày)</string>
+    <string name="policy_return_warranty_summary">Đổi trả %1$d ngày • Bảo hành %2$d tháng</string>
+    <string name="policy_return_only_summary">Hạn đổi trả %1$d ngày</string>
+    <string name="ai_error_empty">Phản hồi AI trống</string>
+    <string name="ai_error_timeout">AI quá thời gian chờ — đã xếp hàng đợi nền</string>
+    <string name="ai_error_quota">Tạm hết hạn mức AI</string>
+    <string name="ai_error_unavailable">Trích xuất AI tạm không khả dụng</string>
+    <string name="ai_error_simulated_quota">Mô phỏng hết hạn mức — đã xếp hàng ngoại tuyến</string>
+    <string name="billing_session_required">Google Play Billing cần màn hình đang mở. PayPal &amp; Ko-fi vẫn khả dụng.</string>
+    <string name="billing_unavailable_device">Google Play Billing không khả dụng trên thiết bị này. PayPal &amp; Ko-fi vẫn khả dụng.</string>
+    <string name="billing_store_offline">Google Play Store đang ngoại tuyến. PayPal &amp; Ko-fi vẫn khả dụng.</string>
+    <string name="billing_not_configured">Google Play Billing chưa khả dụng cho bản dựng này (%1$s).</string>
+    <string name="billing_products_unpublished">Các gói ủng hộ trên Play Store chưa phát hành. PayPal &amp; Ko-fi vẫn khả dụng.</string>
+    <string name="billing_load_tiers_failed">Không thể tải các gói Play Store (%1$s).</string>
+    <string name="billing_reconnecting">Đang kết nối lại Google Play Billing…</string>
+    <string name="billing_keep_foreground">Vui lòng giữ ứng dụng đang mở để hoàn tất thanh toán Google Play.</string>
+    <string name="billing_launch_failed">Không thể mở thanh toán Play (%1$s).</string>
+    <string name="billing_checkout_cancelled">Đã hủy thanh toán Google Play</string>
+    <string name="billing_generic_error">Lỗi thanh toán (%1$s)</string>
+    <string name="billing_purchase_pending">Giao dịch đang chờ xác nhận trên Google Play</string>
+    <string name="billing_offline_short">ngoại tuyến</string>
+    <string name="claim_fallback_serial_line">\n• Số sê-ri / IMEI: %1$s</string>
+    <string name="claim_fallback_draft">Tiêu đề: Yêu cầu hỗ trợ bảo hành — %1$s (%2$s)\n\nKính gửi bộ phận CSKH %2$s,\n\nTôi viết thư này để yêu cầu hỗ trợ bảo hành cho đơn mua sau:\n• Sản phẩm: %1$s\n• Ngày mua: %3$s\n• Tổng thanh toán: %4$s%5$s\n\nMô tả sự cố:\n%6$s\n\nTôi đã sẵn sàng đính kèm hóa đơn mua hàng. Vui lòng hướng dẫn các bước tiếp theo để sửa chữa, đổi mới hoặc hoàn tiền theo bảo hành.\n\nXin cảm ơn,\n[Tên của bạn]</string>
 </resources>

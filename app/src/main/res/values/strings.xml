@@ -277,4 +277,54 @@
     <string name="notif_return_body">%1$s (%2$s) — Tap to view proof.</string>
     <string name="calendar_return_title">Return deadline: %1$s (%2$s)</string>
     <string name="calendar_warranty_title">Warranty ends: %1$s (%2$s)</string>
+
+    <!-- Engines, Policies, Billing & Localized Claim Fallback -->
+    <string name="brand_paypal" translatable="false">PayPal</string>
+    <string name="brand_kofi" translatable="false">Ko-fi</string>
+    <string name="brand_google_play" translatable="false">Google Play</string>
+    <string name="brand_paypal_kofi" translatable="false">PayPal / Ko-fi</string>
+    <string name="support_tier_usd" translatable="false">$%1$s</string>
+    <string name="support_product_price" translatable="false">%1$s • %2$s</string>
+    <string name="filter_with_count" translatable="false">%1$s (%2$d)</string>
+    <string name="detail_date_truth" translatable="false">%1$s (%2$s)</string>
+    <string name="settings_version_footer" translatable="false">%1$s v%2$s • %3$s</string>
+    <string name="receipt_store_item_sep" translatable="false">%1$s • %2$s</string>
+    <string name="receipt_engine_date_sep" translatable="false">%1$s • %2$s</string>
+    <string name="status_extraction_ai">AI Extracted</string>
+    <string name="status_extraction_local">On-Device Fast Path</string>
+    <string name="status_extraction_queued">Saved locally • AI queued</string>
+    <string name="status_extraction_manual">Manual Entry</string>
+    <string name="engine_ocr_fast">On-Device OCR</string>
+    <string name="engine_ocr_qr_fast">On-Device QR + OCR</string>
+    <string name="engine_ocr_fallback">On-Device OCR</string>
+    <string name="engine_ocr_ai_queued">On-Device Draft • AI Queued</string>
+    <string name="engine_shared_text_fast">Shared Text</string>
+    <string name="engine_shared_text_queued">Shared Text • AI Queued</string>
+    <string name="engine_ocr_max_retries">On-Device OCR (Offline)</string>
+    <string name="engine_ai_primary">Gemini AI</string>
+    <string name="engine_ai_fallback">Gemini AI (Fast)</string>
+    <string name="default_category_purchase">%1$s Purchase</string>
+    <string name="policy_estimated_rule">Estimated %1$s policy (%2$dd return)</string>
+    <string name="policy_return_warranty_summary">%1$dd return window • %2$dm warranty</string>
+    <string name="policy_return_only_summary">%1$dd return window</string>
+    <string name="ai_error_empty">Empty AI response</string>
+    <string name="ai_error_timeout">AI service timed out — queued in background</string>
+    <string name="ai_error_quota">AI quota temporarily exhausted</string>
+    <string name="ai_error_unavailable">AI extraction unavailable</string>
+    <string name="ai_error_simulated_quota">Simulated API quota limit — queued offline for retry</string>
+    <string name="billing_session_required">Google Play Billing requires an active screen session. PayPal &amp; Ko-fi remain available.</string>
+    <string name="billing_unavailable_device">Google Play Billing is unavailable on this device. PayPal &amp; Ko-fi remain available.</string>
+    <string name="billing_store_offline">Google Play Store is currently offline. PayPal &amp; Ko-fi remain available.</string>
+    <string name="billing_not_configured">Google Play Billing is unavailable for this build (%1$s).</string>
+    <string name="billing_products_unpublished">Play Store tip items are not available yet. PayPal &amp; Ko-fi remain available.</string>
+    <string name="billing_load_tiers_failed">Unable to load Play Store tip tiers (%1$s).</string>
+    <string name="billing_reconnecting">Reconnecting to Google Play Billing…</string>
+    <string name="billing_keep_foreground">Please keep the app in the foreground to complete Google Play Billing.</string>
+    <string name="billing_launch_failed">Could not launch Play Billing (%1$s).</string>
+    <string name="billing_checkout_cancelled">Google Play checkout cancelled</string>
+    <string name="billing_generic_error">Billing error (%1$s)</string>
+    <string name="billing_purchase_pending">Purchase pending confirmation in Google Play</string>
+    <string name="billing_offline_short">offline</string>
+    <string name="claim_fallback_serial_line">\n• Serial / IMEI: %1$s</string>
+    <string name="claim_fallback_draft">Subject: Warranty Support Request — %1$s (%2$s)\n\nHello %2$s Customer Support,\n\nI am writing to request warranty assistance for the following purchase:\n• Item: %1$s\n• Purchase Date: %3$s\n• Total Paid: %4$s%5$s\n\nIssue Description:\n%6$s\n\nI have my proof of purchase ready to attach. Please let me know the next steps for a warranty repair, replacement, or refund.\n\nThank you,\n[Your Name]</string>
 </resources>

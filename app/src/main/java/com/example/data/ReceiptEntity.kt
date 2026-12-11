@@ -6,11 +6,14 @@ import androidx.room.PrimaryKey
 import com.example.R
 import java.util.UUID
 
-enum class ExtractionStatus(val label: String) {
-    AI_VERIFIED("AI Extracted"),
-    LOCAL_FAST_PATH("On-Device Fast Path"),
-    QUEUED_FOR_AI("Saved locally • Smart polish queued"),
-    MANUAL("Manual Entry"),
+enum class ExtractionStatus(
+    val label: String,
+    @StringRes val labelRes: Int,
+) {
+    AI_VERIFIED("AI Extracted", R.string.status_extraction_ai),
+    LOCAL_FAST_PATH("On-Device Fast Path", R.string.status_extraction_local),
+    QUEUED_FOR_AI("Saved locally • AI queued", R.string.status_extraction_queued),
+    MANUAL("Manual Entry", R.string.status_extraction_manual),
 }
 
 enum class ReceiptCategory(
@@ -60,7 +63,7 @@ data class ReceiptEntity(
     val ocrTokensJson: String = "",
     val qrPayload: String = "",
     val extractionStatus: String = ExtractionStatus.LOCAL_FAST_PATH.name,
-    val extractionEngineUsed: String = "On-Device OCR",
+    val extractionEngineUsed: String = "",
     val aiRetryCount: Int = 0,
     val archived: Boolean = false,
     val alertThreeDaysEnabled: Boolean = true,

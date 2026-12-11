@@ -277,4 +277,43 @@
     <string name="notif_return_body">%1$s (%2$s) — प्रमाण देखने के लिए टैप करें।</string>
     <string name="calendar_return_title">रिटर्न अंतिम तिथि: %1$s (%2$s)</string>
     <string name="calendar_warranty_title">वारंटी समाप्ति: %1$s (%2$s)</string>
+
+    <!-- Engines, Policies, Billing & Localized Claim Fallback -->
+    <string name="status_extraction_ai">AI द्वारा निकाला गया</string>
+    <string name="status_extraction_local">डिवाइस पर तेज़ निष्कर्षण</string>
+    <string name="status_extraction_queued">लोकल सेव • AI कतार में</string>
+    <string name="status_extraction_manual">मैनुअल प्रविष्टि</string>
+    <string name="engine_ocr_fast">ऑन-डिवाइस OCR</string>
+    <string name="engine_ocr_qr_fast">ऑन-डिवाइस QR + OCR</string>
+    <string name="engine_ocr_fallback">ऑन-डिवाइस OCR</string>
+    <string name="engine_ocr_ai_queued">लोकल ड्राफ्ट • AI कतार में</string>
+    <string name="engine_shared_text_fast">साझा किया गया टेक्स्ट</string>
+    <string name="engine_shared_text_queued">साझा टेक्स्ट • AI कतार में</string>
+    <string name="engine_ocr_max_retries">ऑन-डिवाइस OCR (ऑफ़लाइन)</string>
+    <string name="engine_ai_primary">Gemini AI</string>
+    <string name="engine_ai_fallback">Gemini AI (तेज़)</string>
+    <string name="default_category_purchase">%1$s खरीदारी</string>
+    <string name="policy_estimated_rule">अनुमानित %1$s नियम (%2$d दिन वापसी)</string>
+    <string name="policy_return_warranty_summary">%1$d दिन वापसी • %2$d माह वारंटी</string>
+    <string name="policy_return_only_summary">%1$d दिन वापसी अवधि</string>
+    <string name="ai_error_empty">AI से कोई उत्तर नहीं मिला</string>
+    <string name="ai_error_timeout">AI समय समाप्त — पृष्ठभूमि कतार में जोड़ा गया</string>
+    <string name="ai_error_quota">AI कोटा अस्थायी रूप से समाप्त</string>
+    <string name="ai_error_unavailable">AI निष्कर्षण उपलब्ध नहीं है</string>
+    <string name="ai_error_simulated_quota">नकली कोटा सीमा — ऑफ़लाइन कतार में जोड़ा गया</string>
+    <string name="billing_session_required">Google Play बिलिंग के लिए सक्रिय स्क्रीन आवश्यक है। PayPal और Ko-fi उपलब्ध हैं।</string>
+    <string name="billing_unavailable_device">इस डिवाइस पर Google Play बिलिंग उपलब्ध नहीं है। PayPal और Ko-fi उपलब्ध हैं।</string>
+    <string name="billing_store_offline">Google Play Store अभी ऑफ़लाइन है। PayPal और Ko-fi उपलब्ध हैं।</string>
+    <string name="billing_not_configured">इस बिल्ड के लिए Google Play बिलिंग उपलब्ध नहीं है (%1$s)।</string>
+    <string name="billing_products_unpublished">Play Store टिप विकल्प अभी उपलब्ध नहीं हैं। PayPal और Ko-fi उपलब्ध हैं।</string>
+    <string name="billing_load_tiers_failed">Play Store टिप स्तर लोड नहीं हो सके (%1$s)।</string>
+    <string name="billing_reconnecting">Google Play बिलिंग से पुनः जुड़ रहा है…</string>
+    <string name="billing_keep_foreground">Google Play बिलिंग पूरा करने के लिए कृपया ऐप खुला रखें।</string>
+    <string name="billing_launch_failed">Play बिलिंग शुरू नहीं हो सकी (%1$s)।</string>
+    <string name="billing_checkout_cancelled">Google Play भुगतान रद्द किया गया</string>
+    <string name="billing_generic_error">बिलिंग त्रुटि (%1$s)</string>
+    <string name="billing_purchase_pending">Google Play में खरीदारी की पुष्टि लंबित है</string>
+    <string name="billing_offline_short">ऑफ़लाइन</string>
+    <string name="claim_fallback_serial_line">\n• सीरियल / IMEI: %1$s</string>
+    <string name="claim_fallback_draft">विषय: वारंटी सहायता अनुरोध — %1$s (%2$s)\n\nनमस्ते %2$s ग्राहक सहायता,\n\nमैं निम्नलिखित खरीदारी के लिए वारंटी सहायता का अनुरोध कर रहा/रही हूँ:\n• उत्पाद: %1$s\n• खरीद तिथि: %3$s\n• कुल भुगतान: %4$s%5$s\n\nसमस्या का विवरण:\n%6$s\n\nमेरे पास खरीद का प्रमाण संलग्न करने के लिए तैयार है। कृपया मरम्मत, प्रतिस्थापन या रिफंड के अगले चरण बताएं।\n\nधन्यवाद,\n[आपका नाम]</string>
 </resources>

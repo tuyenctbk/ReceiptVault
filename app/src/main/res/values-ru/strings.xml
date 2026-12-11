@@ -277,4 +277,43 @@
     <string name="notif_return_body">%1$s (%2$s) — Откройте чек.</string>
     <string name="calendar_return_title">Срок возврата: %1$s (%2$s)</string>
     <string name="calendar_warranty_title">Конец гарантии: %1$s (%2$s)</string>
+
+    <!-- Engines, Policies, Billing & Localized Claim Fallback -->
+    <string name="status_extraction_ai">Извлечено ИИ</string>
+    <string name="status_extraction_local">Локальный быстрый режим</string>
+    <string name="status_extraction_queued">Сохранено локально • ИИ в очереди</string>
+    <string name="status_extraction_manual">Ручной ввод</string>
+    <string name="engine_ocr_fast">Локальный OCR</string>
+    <string name="engine_ocr_qr_fast">Локальный QR + OCR</string>
+    <string name="engine_ocr_fallback">Локальный OCR</string>
+    <string name="engine_ocr_ai_queued">Черновик • ИИ в очереди</string>
+    <string name="engine_shared_text_fast">Переданный текст</string>
+    <string name="engine_shared_text_queued">Переданный текст • ИИ в очереди</string>
+    <string name="engine_ocr_max_retries">Локальный OCR (офлайн)</string>
+    <string name="engine_ai_primary">Gemini ИИ</string>
+    <string name="engine_ai_fallback">Gemini ИИ (быстрый)</string>
+    <string name="default_category_purchase">Покупка: %1$s</string>
+    <string name="policy_estimated_rule">Ориентировочно (%1$s): возврат %2$dд</string>
+    <string name="policy_return_warranty_summary">Возврат %1$dд • Гарантия %2$dм</string>
+    <string name="policy_return_only_summary">Срок возврата %1$dд</string>
+    <string name="ai_error_empty">Пустой ответ ИИ</string>
+    <string name="ai_error_timeout">Тайм-аут ИИ — добавлено в фоновую очередь</string>
+    <string name="ai_error_quota">Квота ИИ временно исчерпана</string>
+    <string name="ai_error_unavailable">Извлечение ИИ недоступно</string>
+    <string name="ai_error_simulated_quota">Имитация лимита квоты — добавлено в офлайн-очередь</string>
+    <string name="billing_session_required">Google Play Billing требует активного экрана. PayPal и Ko-fi доступны.</string>
+    <string name="billing_unavailable_device">Google Play Billing недоступен на этом устройстве. PayPal и Ko-fi доступны.</string>
+    <string name="billing_store_offline">Google Play Store сейчас не в сети. PayPal и Ko-fi доступны.</string>
+    <string name="billing_not_configured">Google Play Billing недоступен в этой сборке (%1$s).</string>
+    <string name="billing_products_unpublished">Позиции поддержки в Play Store пока недоступны. PayPal и Ko-fi доступны.</string>
+    <string name="billing_load_tiers_failed">Не удалось загрузить уровни Play Store (%1$s).</string>
+    <string name="billing_reconnecting">Повторное подключение к Google Play Billing…</string>
+    <string name="billing_keep_foreground">Не сворачивайте приложение для завершения оплаты в Google Play.</string>
+    <string name="billing_launch_failed">Не удалось открыть Play Billing (%1$s).</string>
+    <string name="billing_checkout_cancelled">Оплата в Google Play отменена</string>
+    <string name="billing_generic_error">Ошибка оплаты (%1$s)</string>
+    <string name="billing_purchase_pending">Покупка ожидает подтверждения в Google Play</string>
+    <string name="billing_offline_short">офлайн</string>
+    <string name="claim_fallback_serial_line">\n• Серийный номер / IMEI: %1$s</string>
+    <string name="claim_fallback_draft">Тема: Обращение по гарантии — %1$s (%2$s)\n\nЗдравствуйте, служба поддержки %2$s,\n\nПрошу оказать гарантийную поддержку по следующей покупке:\n• Товар: %1$s\n• Дата покупки: %3$s\n• Сумма оплаты: %4$s%5$s\n\nОписание проблемы:\n%6$s\n\nЧек о покупке готов приложить. Сообщите, пожалуйста, дальнейшие шаги для ремонта, замены или возврата средств.\n\nСпасибо,\n[Ваше имя]</string>
 </resources>

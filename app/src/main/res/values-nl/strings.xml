@@ -277,4 +277,43 @@
     <string name="notif_return_body">%1$s (%2$s) — Tik voor bewijs.</string>
     <string name="calendar_return_title">Retourdeadline: %1$s (%2$s)</string>
     <string name="calendar_warranty_title">Garantie eindigt: %1$s (%2$s)</string>
+
+    <!-- Engines, Policies, Billing & Localized Claim Fallback -->
+    <string name="status_extraction_ai">Met AI uitgelezen</string>
+    <string name="status_extraction_local">Lokaal snelpad</string>
+    <string name="status_extraction_queued">Lokaal opgeslagen • AI in wachtrij</string>
+    <string name="status_extraction_manual">Handmatige invoer</string>
+    <string name="engine_ocr_fast">OCR op apparaat</string>
+    <string name="engine_ocr_qr_fast">QR + OCR op apparaat</string>
+    <string name="engine_ocr_fallback">OCR op apparaat</string>
+    <string name="engine_ocr_ai_queued">Lokaal concept • AI in wachtrij</string>
+    <string name="engine_shared_text_fast">Gedeelde tekst</string>
+    <string name="engine_shared_text_queued">Gedeelde tekst • AI in wachtrij</string>
+    <string name="engine_ocr_max_retries">OCR op apparaat (Offline)</string>
+    <string name="engine_ai_primary">Gemini AI</string>
+    <string name="engine_ai_fallback">Gemini AI (Snel)</string>
+    <string name="default_category_purchase">%1$s-aankoop</string>
+    <string name="policy_estimated_rule">Geschatte %1$s-regel (%2$dd retour)</string>
+    <string name="policy_return_warranty_summary">%1$dd retourtermijn • %2$dm garantie</string>
+    <string name="policy_return_only_summary">%1$dd retourtermijn</string>
+    <string name="ai_error_empty">Lege AI-reactie</string>
+    <string name="ai_error_timeout">AI-time-out — op achtergrond in wachtrij geplaatst</string>
+    <string name="ai_error_quota">AI-quotum tijdelijk bereikt</string>
+    <string name="ai_error_unavailable">AI-extractie niet beschikbaar</string>
+    <string name="ai_error_simulated_quota">Gesimuleerde quotalimiet — offline in wachtrij</string>
+    <string name="billing_session_required">Google Play Billing vereist een actief scherm. PayPal en Ko-fi blijven beschikbaar.</string>
+    <string name="billing_unavailable_device">Google Play Billing is niet beschikbaar op dit apparaat. PayPal en Ko-fi blijven beschikbaar.</string>
+    <string name="billing_store_offline">Google Play Store is momenteel offline. PayPal en Ko-fi blijven beschikbaar.</string>
+    <string name="billing_not_configured">Google Play Billing niet beschikbaar voor deze build (%1$s).</string>
+    <string name="billing_products_unpublished">Play Store-fooiopties zijn nog niet beschikbaar. PayPal en Ko-fi blijven beschikbaar.</string>
+    <string name="billing_load_tiers_failed">Kan Play Store-opties niet laden (%1$s).</string>
+    <string name="billing_reconnecting">Opnieuw verbinden met Google Play Billing…</string>
+    <string name="billing_keep_foreground">Houd de app op de voorgrond om Google Play Billing te voltooien.</string>
+    <string name="billing_launch_failed">Kan Play Billing niet starten (%1$s).</string>
+    <string name="billing_checkout_cancelled">Google Play-betaling geannuleerd</string>
+    <string name="billing_generic_error">Factureringsfout (%1$s)</string>
+    <string name="billing_purchase_pending">Aankoop wacht op bevestiging in Google Play</string>
+    <string name="billing_offline_short">offline</string>
+    <string name="claim_fallback_serial_line">\n• Serienummer / IMEI: %1$s</string>
+    <string name="claim_fallback_draft">Onderwerp: Garantieverzoek — %1$s (%2$s)\n\nHallo klantenservice van %2$s,\n\nIk neem contact op voor garantieondersteuning bij de volgende aankoop:\n• Artikel: %1$s\n• Aankoopdatum: %3$s\n• Betaald bedrag: %4$s%5$s\n\nOmschrijving van het probleem:\n%6$s\n\nIk heb mijn aankoopbewijs bij de hand om mee te sturen. Kunt u aangeven wat de vervolgstappen zijn voor reparatie, vervanging of terugbetaling?\n\nMet vriendelijke groet,\n[Uw naam]</string>
 </resources>

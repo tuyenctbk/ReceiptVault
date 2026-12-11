@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.content.Intent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -30,6 +31,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -42,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.DonationEngagementState
 import com.example.data.VaultSettingsState
@@ -62,6 +65,7 @@ fun SettingsScreen(
     onCurrencyChange: (String) -> Unit,
     onThemeModeChange: (AppThemeMode) -> Unit,
     onExportCsv: ((android.net.Uri) -> Unit) -> Unit,
+    onToastMessage: (String) -> Unit = {},
     onOpenSupportScreen: () -> Unit,
     onReplayOnboarding: () -> Unit,
     onShareApp: () -> Unit,
@@ -83,6 +87,7 @@ fun SettingsScreen(
 
         // Permanent Non-Intrusive Support Development Card
         Card(
+            modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(
                 containerColor = vaultColors.goldContainer,
@@ -130,7 +135,9 @@ fun SettingsScreen(
 
         // Smart Extraction Controls
         Card(
+            modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         ) {
             Column(
@@ -153,13 +160,15 @@ fun SettingsScreen(
                     tag = "settings_eco_toggle",
                 )
 
-                SettingToggleRow(
-                    title = stringResource(R.string.settings_sim_quota_title),
-                    subtitle = stringResource(R.string.settings_sim_quota_sub),
-                    checked = settings.simulateQuotaExceeded,
-                    onCheckedChange = onSimulateQuotaChange,
-                    tag = "settings_simulate_quota_toggle",
-                )
+                if (BuildConfig.DEBUG) {
+                    SettingToggleRow(
+                        title = stringResource(R.string.settings_sim_quota_title),
+                        subtitle = stringResource(R.string.settings_sim_quota_sub),
+                        checked = settings.simulateQuotaExceeded,
+                        onCheckedChange = onSimulateQuotaChange,
+                        tag = "settings_simulate_quota_toggle",
+                    )
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -191,13 +200,21 @@ fun SettingsScreen(
 
         // Alerts, Currency & Theme
         Card(
+            modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         ) {
             Column(
-                modifier = Modifier.padding(18.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                val chipColors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -211,6 +228,7 @@ fun SettingsScreen(
                             selected = settings.alertLeadDays == days,
                             onClick = { onLeadDaysChange(days) },
                             label = { Text(stringResource(R.string.lead_days_chip, days)) },
+                            colors = chipColors,
                         )
                     }
                 }
@@ -222,6 +240,7 @@ fun SettingsScreen(
                             selected = settings.defaultCurrency == curr,
                             onClick = { onCurrencyChange(curr) },
                             label = { Text(curr) },
+                            colors = chipColors,
                         )
                     }
                 }
@@ -238,6 +257,7 @@ fun SettingsScreen(
                             selected = settings.themeMode == mode,
                             onClick = { onThemeModeChange(mode) },
                             label = { Text(stringResource(labelRes)) },
+                            colors = chipColors,
                         )
                     }
                 }
@@ -286,13 +306,15 @@ fun SettingsScreen(
                         }
                         val chooser = Intent.createChooser(shareIntent, context.getString(R.string.csv_export_title))
                         val activity = context.findActivity()
-                        runCatching {
+                        try {
                             if (activity != null) {
                                 activity.startActivity(chooser)
                             } else {
                                 chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 context.startActivity(chooser)
                             }
+                        } catch (_: Exception) {
+                            onToastMessage(context.getString(R.string.toast_export_failed))
                         }
                     }
                 },
@@ -316,6 +338,19 @@ fun SettingsScreen(
                 Text(stringResource(R.string.action_replay_tour))
             }
         }
+
+        // Subtle version footer
+        Text(
+            text = stringResource(
+                R.string.settings_version_footer,
+                stringResource(R.string.app_name),
+                BuildConfig.VERSION_NAME,
+                stringResource(R.string.tagline),
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
     }
 }
 

@@ -307,4 +307,89 @@ class ExampleUnitTest {
             ),
         )
     }
+
+    @Test
+    fun `store policy lookup does not false-match generic words like store or shop`() {
+        val localShoe = StorePolicyKnowledgeBase.lookupPolicy("Local Shoe Store", ReceiptCategory.APPAREL)
+        assertEquals("Local Shoe Store", localShoe.storeDisplayName)
+        assertEquals(30, localShoe.returnDays)
+        assertEquals(0, localShoe.warrantyMonths)
+
+        val coffeeShop = StorePolicyKnowledgeBase.lookupPolicy("Corner Coffee Shop", ReceiptCategory.GENERAL)
+        assertEquals("Corner Coffee Shop", coffeeShop.storeDisplayName)
+        assertEquals(30, coffeeShop.returnDays)
+
+        val apple = StorePolicyKnowledgeBase.lookupPolicy("Apple Store Fifth Ave", ReceiptCategory.ELECTRONICS)
+        assertEquals("Apple Store", apple.storeDisplayName)
+        assertEquals(14, apple.returnDays)
+    }
+
+    @Test
+    fun `localized amount and currency parsing handles thousands separators VND and avoids EUR substring false positives`() {
+        assertEquals(1299.99, StorePolicyKnowledgeBase.parseLocalizedAmount("$1,299.99")!!, 0.001)
+        assertEquals(49.95, StorePolicyKnowledgeBase.parseLocalizedAmount("€49,95")!!, 0.001)
+        assertEquals(1299.95, StorePolicyKnowledgeBase.parseLocalizedAmount("1.299,95")!!, 0.001)
+        assertEquals(12_500_000.0, StorePolicyKnowledgeBase.parseLocalizedAmount("12.500.000₫")!!, 0.001)
+
+        val neuralReceipt = """
+            NEURAL TECH LABS EUROPE
+            USB-C Hub Pro
+            Return by: 2025-07-01
+            Purchase Date: 2025-06-01
+            Total: $89.50
+        """.trimIndent()
+        val parsed = StorePolicyKnowledgeBase.parseLocalFastPath(neuralReceipt, defaultCurrency = "USD")
+        assertEquals("USD", parsed.currency)
+        assertEquals(89.50, parsed.totalAmount, 0.001)
+        assertEquals(VaultDate.toEpochDay(2025, 6, 1), parsed.purchaseDateEpochDay)
+        assertEquals(VaultDate.toEpochDay(2025, 7, 1), parsed.returnDeadlineEpochDay)
+        assertTrue(parsed.returnDateVerified)
+
+        val vndReceipt = """
+            FPT Shop
+            iPhone 16 Pro
+            Date: 2025-05-10
+            Total: 28.990.000₫
+        """.trimIndent()
+        val parsedVnd = StorePolicyKnowledgeBase.parseLocalFastPath(vndReceipt, defaultCurrency = "USD")
+        assertEquals("FPT Shop", parsedVnd.storeName)
+        assertEquals("VND", parsedVnd.currency)
+        assertEquals(28_990_000.0, parsedVnd.totalAmount, 0.01)
+    }
+
+    @Test
+    fun `monthsBetween computes accurate warranty spans across leap years`() {
+        val start = VaultDate.toEpochDay(2024, 1, 15)
+        assertEquals(6, VaultDate.monthsBetween(start, VaultDate.plusMonths(start, 6)))
+        assertEquals(12, VaultDate.monthsBetween(start, VaultDate.plusMonths(start, 12)))
+        assertEquals(24, VaultDate.monthsBetween(start, VaultDate.plusMonths(start, 24)))
+        assertEquals(36, VaultDate.monthsBetween(start, VaultDate.plusMonths(start, 36)))
+    }
+
+    @Test
+    fun `local fast path ignores subtotal store header and future return dates`() {
+        val bestBuy = """
+            BEST BUY #0412
+            Store: San Francisco Union Sq
+            Order #: BBY01-80694421
+            Purchase Date: 2026-12-01
+            Sony WH-1000XM6 Headphones
+            SKU: 6582910  Qty: 1
+            S/N: SN984221XM6
+            Subtotal: $321.83
+            Sales Tax: $28.16
+            Total: $349.99
+            Return by: 2026-12-16
+            1 Year Warranty Included
+        """.trimIndent()
+        val parsed = StorePolicyKnowledgeBase.parseLocalFastPath(bestBuy)
+        assertEquals("Best Buy", parsed.storeName)
+        assertEquals("Sony WH-1000XM6 Headphones", parsed.itemTitle)
+        assertEquals(349.99, parsed.totalAmount, 0.001)
+        assertEquals("SN984221XM6", parsed.serialNumber)
+        assertEquals(VaultDate.toEpochDay(2026, 12, 1), parsed.purchaseDateEpochDay)
+        assertEquals(VaultDate.toEpochDay(2026, 12, 16), parsed.returnDeadlineEpochDay)
+        assertTrue(parsed.returnDateVerified)
+        assertTrue(parsed.warrantyDateVerified)
+    }
 }

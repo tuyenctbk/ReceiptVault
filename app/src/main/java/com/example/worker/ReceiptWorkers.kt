@@ -22,6 +22,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.example.BuildConfig
 import com.example.MainActivity
 import com.example.R
 import com.example.ai.AiExtractionOutcome
@@ -95,7 +96,8 @@ object VaultNotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.mipmap.ic_launcher_round)
+            .setSmallIcon(R.drawable.ic_stat_receipt_shield)
+            .setColor(0xFF0F766E.toInt())
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -107,8 +109,10 @@ object VaultNotificationHelper {
             .setContentIntent(pendingIntent)
             .build()
 
-        runCatching {
+        try {
             NotificationManagerCompat.from(context).notify(notificationId, notification)
+        } catch (_: SecurityException) {
+            // Permission may have been revoked between check and notify
         }
     }
 
@@ -152,7 +156,7 @@ class AiPolishWorker(
     override suspend fun doWork(): Result {
         val prefs = VaultPreferences(applicationContext)
         val settings = prefs.getSettingsSnapshot()
-        if (settings.simulateQuotaExceeded) {
+        if (BuildConfig.DEBUG && settings.simulateQuotaExceeded) {
             return Result.retry()
         }
 
@@ -163,7 +167,9 @@ class AiPolishWorker(
         // Randomized jitter prevents thundering-herd API spikes when quota resets
         delay(Random.nextLong(250L, 1200L))
 
-        val extractor = GeminiReceiptExtractor()
+        val extractor = GeminiReceiptExtractor(applicationContext)
+        val defaultStore = applicationContext.getString(R.string.default_store_name)
+        val defaultItem = applicationContext.getString(R.string.default_item_title)
         val ocrEngine = OnDeviceOcrEngine(applicationContext)
         var anyNeedsRetry = false
         var polishedCount = 0
@@ -206,10 +212,14 @@ class AiPolishWorker(
                         0.0
                     }
 
+                    val fallbackCategoryItem = applicationContext.getString(
+                        R.string.default_category_purchase,
+                        applicationContext.getString(receipt.parsedCategory.labelRes),
+                    )
                     dao.upsertReceipt(
                         receipt.copy(
-                            storeName = if (receipt.storeName.isNotBlank() && receipt.storeName != "Scanned Store") receipt.storeName else res.storeName,
-                            itemTitle = if (receipt.itemTitle.isNotBlank() && !receipt.itemTitle.endsWith("Purchase")) receipt.itemTitle else res.itemTitle,
+                            storeName = if (receipt.storeName.isNotBlank() && receipt.storeName != defaultStore) receipt.storeName else res.storeName,
+                            itemTitle = if (receipt.itemTitle.isNotBlank() && receipt.itemTitle != defaultItem && receipt.itemTitle != fallbackCategoryItem) receipt.itemTitle else res.itemTitle,
                             category = res.category.name,
                             totalAmount = mergedAmount,
                             currency = res.currency.ifBlank { receipt.currency },
@@ -234,7 +244,7 @@ class AiPolishWorker(
                             receipt.copy(
                                 aiRetryCount = nextRetries,
                                 extractionStatus = ExtractionStatus.LOCAL_FAST_PATH.name,
-                                extractionEngineUsed = "On-Device OCR (Max AI retries reached)",
+                                extractionEngineUsed = applicationContext.getString(R.string.engine_ocr_max_retries),
                                 updatedAtMillis = System.currentTimeMillis(),
                             )
                         )
@@ -247,7 +257,7 @@ class AiPolishWorker(
                     dao.upsertReceipt(
                         receipt.copy(
                             extractionStatus = ExtractionStatus.LOCAL_FAST_PATH.name,
-                            extractionEngineUsed = "On-Device Fallback",
+                            extractionEngineUsed = applicationContext.getString(R.string.engine_ocr_fallback),
                             updatedAtMillis = System.currentTimeMillis(),
                         )
                     )
@@ -279,19 +289,21 @@ class DeadlineAlertWorker(
         val settings = prefs.getSettingsSnapshot()
         val leadDays = settings.alertLeadDays.toLong()
         val today = VaultDate.todayEpochDay()
+        val alertDedupPrefs = applicationContext.getSharedPreferences("vault_alert_dedup", Context.MODE_PRIVATE)
         val receipts = VaultDatabase.getInstance(applicationContext).receiptDao().getActiveAlertReceipts()
 
         receipts.forEach { receipt ->
+            val amountFormatted = "${receipt.currency} ${String.format(Locale.US, "%.2f", receipt.totalAmount)}"
             val returnDay = receipt.returnDeadlineEpochDay
             if (returnDay != null) {
                 val daysLeft = returnDay - today
-                if (daysLeft in 0..leadDays) {
+                val dedupKey = "ret_${receipt.id}_$today"
+                if (daysLeft in 0..leadDays && !alertDedupPrefs.getBoolean(dedupKey, false)) {
                     val title = if (daysLeft == 0L) {
                         applicationContext.getString(R.string.notif_return_today, receipt.itemTitle)
                     } else {
                         applicationContext.getString(R.string.notif_return_days, daysLeft, receipt.itemTitle)
                     }
-                    val amountFormatted = "${receipt.currency} ${String.format(Locale.US, "%.2f", receipt.totalAmount)}"
                     VaultNotificationHelper.postNotification(
                         context = applicationContext,
                         channelId = VaultNotificationHelper.CHANNEL_DEADLINES,
@@ -300,6 +312,29 @@ class DeadlineAlertWorker(
                         body = applicationContext.getString(R.string.notif_return_body, receipt.storeName, amountFormatted),
                         receiptId = receipt.id,
                     )
+                    alertDedupPrefs.edit().putBoolean(dedupKey, true).apply()
+                }
+            }
+
+            val warrantyDay = receipt.warrantyEndEpochDay
+            if (warrantyDay != null) {
+                val wDaysLeft = warrantyDay - today
+                val wDedupKey = "war_${receipt.id}_$today"
+                if (wDaysLeft in 0..leadDays && !alertDedupPrefs.getBoolean(wDedupKey, false)) {
+                    val title = applicationContext.getString(
+                        R.string.calendar_warranty_title,
+                        receipt.itemTitle,
+                        receipt.storeName,
+                    )
+                    VaultNotificationHelper.postNotification(
+                        context = applicationContext,
+                        channelId = VaultNotificationHelper.CHANNEL_DEADLINES,
+                        notificationId = (receipt.id + "_warranty").hashCode(),
+                        title = title,
+                        body = applicationContext.getString(R.string.notif_return_body, receipt.storeName, amountFormatted),
+                        receiptId = receipt.id,
+                    )
+                    alertDedupPrefs.edit().putBoolean(wDedupKey, true).apply()
                 }
             }
         }

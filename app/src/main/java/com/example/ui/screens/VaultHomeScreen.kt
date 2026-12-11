@@ -16,6 +16,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,11 +40,20 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Chair
+import androidx.compose.material.icons.filled.Checkroom
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Coffee
+import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.DocumentScanner
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.HourglassTop
+import androidx.compose.material.icons.filled.Kitchen
+import androidx.compose.material.icons.filled.LaptopMac
+import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
@@ -76,10 +86,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import android.net.Uri
+import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.ExtractionStatus
+import com.example.data.ReceiptCategory
 import com.example.data.ReceiptEntity
 import com.example.ui.VaultDashboardUiState
 import com.example.ui.VaultFilter
@@ -101,7 +116,7 @@ fun VaultHomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val vaultColors = LocalVaultColors.current
-    val today = remember { VaultDate.todayEpochDay() }
+    val today = remember(uiState.receipts.size) { VaultDate.todayEpochDay() }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -199,25 +214,30 @@ fun VaultHomeScreen(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
+                        val protectedFormatted = formatCompactHeroAmount(
+                            amount = uiState.totalProtectedAmount,
+                            currency = uiState.primaryCurrency,
+                            otherCurrencyCount = uiState.otherCurrencyCount,
+                        )
                         HeroMetricTile(
                             label = stringResource(R.string.metric_protected),
-                            value = formatCurrencyAmount(uiState.totalProtectedAmount, uiState.primaryCurrency),
+                            value = protectedFormatted,
                             accent = vaultColors.deepHeroAccent,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1.25f),
                         )
                         HeroMetricTile(
                             label = stringResource(R.string.metric_active),
                             value = "${uiState.activeCount}",
                             accent = Color.White,
-                            modifier = Modifier.weight(0.65f),
+                            modifier = Modifier.weight(0.62f),
                         )
                         HeroMetricTile(
                             label = stringResource(R.string.metric_alerts),
                             value = "${uiState.urgentReturnCount}",
                             accent = if (uiState.urgentReturnCount > 0) vaultColors.gold else vaultColors.deepHeroAccent,
-                            modifier = Modifier.weight(0.75f),
+                            modifier = Modifier.weight(0.68f),
                         )
                     }
 
@@ -343,10 +363,23 @@ fun VaultHomeScreen(
             ) {
                 items(VaultFilter.entries) { filter ->
                     val selected = filter == uiState.selectedFilter
+                    val count = when (filter) {
+                        VaultFilter.ACTIVE -> uiState.activeCount
+                        VaultFilter.RETURN_SOON -> uiState.returnSoonCount
+                        VaultFilter.WARRANTIES -> uiState.warrantiesCount
+                        VaultFilter.QUEUED -> uiState.queuedAiCount
+                        VaultFilter.ARCHIVED -> uiState.archivedCount
+                    }
+                    val baseLabel = stringResource(filter.labelRes)
+                    val chipLabel = if (count > 0) {
+                        stringResource(R.string.filter_with_count, baseLabel, count)
+                    } else {
+                        baseLabel
+                    }
                     FilterChip(
                         selected = selected,
                         onClick = { onSelectFilter(filter) },
-                        label = { Text(stringResource(filter.labelRes)) },
+                        label = { Text(chipLabel) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -417,9 +450,16 @@ private fun HeroMetricTile(
                 },
                 label = "hero_metric_$label",
             ) { animatedValue ->
+                val adaptiveStyle = if (animatedValue.length > 10) {
+                    MonoAmountStyle.copy(fontSize = 14.sp, lineHeight = 18.sp)
+                } else if (animatedValue.length > 8) {
+                    MonoAmountStyle.copy(fontSize = 16.sp, lineHeight = 20.sp)
+                } else {
+                    MonoAmountStyle
+                }
                 Text(
                     text = animatedValue,
-                    style = MonoAmountStyle,
+                    style = adaptiveStyle,
                     color = accent,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -445,11 +485,21 @@ private fun ReceiptVaultCard(
         returnDaysLeft != null && returnDaysLeft in 0..3 -> vaultColors.urgent
         returnDaysLeft != null && returnDaysLeft in 4..7 -> vaultColors.warning
         receipt.parsedExtractionStatus == ExtractionStatus.QUEUED_FOR_AI -> vaultColors.queued
+        returnDaysLeft != null && returnDaysLeft > 7 -> vaultColors.verified
+        warrantyDaysLeft != null && warrantyDaysLeft >= 0 -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    val returnBadgeColor = when {
+        returnDaysLeft == null -> MaterialTheme.colorScheme.onSurfaceVariant
+        returnDaysLeft < 0 -> MaterialTheme.colorScheme.onSurfaceVariant
+        returnDaysLeft <= 3 -> vaultColors.urgent
+        returnDaysLeft <= 7 -> vaultColors.warning
         else -> vaultColors.verified
     }
 
     val scaleAlpha by animateFloatAsState(
-        targetValue = if (receipt.archived) 0.7f else 1f,
+        targetValue = if (receipt.archived) 0.72f else 1f,
         label = "archive_alpha",
     )
 
@@ -477,24 +527,60 @@ private fun ReceiptVaultCard(
             .clickable(onClick = onClick)
             .testTag("receipt_card_${receipt.id}"),
         shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(
+            width = if (isUrgentReturn) 1.2.dp else 1.dp,
+            color = if (isUrgentReturn) {
+                vaultColors.urgent.copy(alpha = 0.35f)
+            } else {
+                MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)
+            },
+        ),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // Left Vertical Urgency Indicator Pill
             Box(
                 modifier = Modifier
-                    .width(5.dp)
-                    .height(62.dp)
+                    .width(4.dp)
+                    .height(64.dp)
                     .clip(RoundedCornerShape(99.dp))
                     .background(urgencyColor.copy(alpha = pulseAlpha))
             )
+
+            // Receipt Photo Thumbnail or Category Icon Badge
+            if (receipt.imageUri.isNotBlank()) {
+                AsyncImage(
+                    model = Uri.parse(receipt.imageUri),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                )
+            } else {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                    modifier = Modifier.size(48.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = categoryIcon(receipt.parsedCategory),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+            }
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -540,7 +626,7 @@ private fun ReceiptVaultCard(
                         StatusMiniBadge(
                             icon = Icons.Filled.Schedule,
                             text = returnLabel,
-                            color = urgencyColor,
+                            color = returnBadgeColor,
                             verified = receipt.returnDateVerified,
                         )
                     }
@@ -590,8 +676,15 @@ private fun ReceiptVaultCard(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(13.dp),
                         )
+                        val engineLabel = receipt.extractionEngineUsed.ifBlank {
+                            stringResource(receipt.parsedExtractionStatus.labelRes)
+                        }
                         Text(
-                            text = "${receipt.extractionEngineUsed} • ${VaultDate.formatShort(receipt.purchaseDateEpochDay)}",
+                            text = stringResource(
+                                R.string.receipt_engine_date_sep,
+                                engineLabel,
+                                VaultDate.formatShort(receipt.purchaseDateEpochDay),
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -662,21 +755,27 @@ private fun VaultEmptyStateCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.img_vault_empty),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = Color(0xFFF6F3EC),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(170.dp)
-                    .clip(RoundedCornerShape(16.dp)),
-            )
+                    .height(176.dp),
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.img_vault_empty),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
             Text(
                 text = stringResource(
                     if (hasAnyReceipts) R.string.empty_no_match_title else R.string.empty_vault_title
                 ),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
             )
             Text(
                 text = stringResource(
@@ -684,6 +783,7 @@ private fun VaultEmptyStateCard(
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
             if (!hasAnyReceipts) {
                 Button(
@@ -713,3 +813,38 @@ fun formatCurrencyAmount(amount: Double, currency: String): String {
         "$symbol${String.format(Locale.US, "%,.2f", amount)}"
     }
 }
+
+private fun formatCompactHeroAmount(
+    amount: Double,
+    currency: String,
+    otherCurrencyCount: Int,
+): String {
+    val base = if (currency.equals("VND", ignoreCase = true) && amount >= 1_000_000.0) {
+        "₫${String.format(Locale.US, "%.1fM", amount / 1_000_000.0)}"
+    } else if (amount >= 100_000.0) {
+        val sym = when (currency.uppercase(Locale.US)) {
+            "USD" -> "$"
+            "EUR" -> "€"
+            "GBP" -> "£"
+            "VND" -> "₫"
+            else -> "$currency "
+        }
+        "$sym${String.format(Locale.US, "%.1fk", amount / 1_000.0)}"
+    } else {
+        formatCurrencyAmount(amount, currency)
+    }
+    return if (otherCurrencyCount > 0) "$base +$otherCurrencyCount" else base
+}
+
+private fun categoryIcon(category: ReceiptCategory): androidx.compose.ui.graphics.vector.ImageVector =
+    when (category) {
+        ReceiptCategory.ELECTRONICS -> Icons.Filled.Devices
+        ReceiptCategory.APPLIANCES -> Icons.Filled.Kitchen
+        ReceiptCategory.COMPUTING -> Icons.Filled.LaptopMac
+        ReceiptCategory.AUDIO -> Icons.Filled.Headphones
+        ReceiptCategory.HOME -> Icons.Filled.Chair
+        ReceiptCategory.APPAREL -> Icons.Filled.Checkroom
+        ReceiptCategory.TOOLS -> Icons.Filled.Build
+        ReceiptCategory.HEALTH_FSA -> Icons.Filled.MedicalServices
+        ReceiptCategory.GENERAL -> Icons.AutoMirrored.Filled.ReceiptLong
+    }

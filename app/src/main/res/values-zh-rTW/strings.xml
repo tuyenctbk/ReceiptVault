@@ -277,4 +277,43 @@
     <string name="notif_return_body">%1$s (%2$s) — 點按檢視憑證。</string>
     <string name="calendar_return_title">退貨截止：%1$s (%2$s)</string>
     <string name="calendar_warranty_title">保固結束：%1$s (%2$s)</string>
+
+    <!-- Engines, Policies, Billing & Localized Claim Fallback -->
+    <string name="status_extraction_ai">AI 已擷取</string>
+    <string name="status_extraction_local">本機快速辨識</string>
+    <string name="status_extraction_queued">已本機儲存 • 等待 AI</string>
+    <string name="status_extraction_manual">手動輸入</string>
+    <string name="engine_ocr_fast">本機 OCR</string>
+    <string name="engine_ocr_qr_fast">本機 QR + OCR</string>
+    <string name="engine_ocr_fallback">本機 OCR</string>
+    <string name="engine_ocr_ai_queued">本機草稿 • 等待 AI</string>
+    <string name="engine_shared_text_fast">分享文字</string>
+    <string name="engine_shared_text_queued">分享文字 • 等待 AI</string>
+    <string name="engine_ocr_max_retries">本機 OCR（離線）</string>
+    <string name="engine_ai_primary">Gemini AI</string>
+    <string name="engine_ai_fallback">Gemini AI（快速）</string>
+    <string name="default_category_purchase">%1$s購買</string>
+    <string name="policy_estimated_rule">預估%1$s規則（%2$d天退貨）</string>
+    <string name="policy_return_warranty_summary">%1$d天退貨期 • %2$d個月保固</string>
+    <string name="policy_return_only_summary">%1$d天退貨期</string>
+    <string name="ai_error_empty">AI 回應為空</string>
+    <string name="ai_error_timeout">AI 服務逾時 — 已排入背景佇列</string>
+    <string name="ai_error_quota">AI 配額暫時用盡</string>
+    <string name="ai_error_unavailable">AI 擷取暫無法使用</string>
+    <string name="ai_error_simulated_quota">模擬配額限制 — 已離線排程重試</string>
+    <string name="billing_session_required">Google Play 結帳需要前景畫面。PayPal 與 Ko-fi 仍可使用。</string>
+    <string name="billing_unavailable_device">此裝置無法使用 Google Play 結帳。PayPal 與 Ko-fi 仍可使用。</string>
+    <string name="billing_store_offline">Google Play 商店目前離線。PayPal 與 Ko-fi 仍可使用。</string>
+    <string name="billing_not_configured">此版本無法使用 Google Play 結帳（%1$s）。</string>
+    <string name="billing_products_unpublished">Play 商店贊助項目尚未上架。您仍可使用 PayPal 或 Ko-fi。</string>
+    <string name="billing_load_tiers_failed">無法載入 Play 商店贊助項目（%1$s）。</string>
+    <string name="billing_reconnecting">正在重新連線 Google Play 結帳…</string>
+    <string name="billing_keep_foreground">請保持應用程式於前景以完成 Google Play 結帳。</string>
+    <string name="billing_launch_failed">無法啟動 Play 結帳（%1$s）。</string>
+    <string name="billing_checkout_cancelled">已取消 Google Play 結帳</string>
+    <string name="billing_generic_error">結帳錯誤（%1$s）</string>
+    <string name="billing_purchase_pending">購買項目正在 Google Play 等待確認</string>
+    <string name="billing_offline_short">離線</string>
+    <string name="claim_fallback_serial_line">\n• 序號 / IMEI：%1$s</string>
+    <string name="claim_fallback_draft">主旨：保固支援申請 — %1$s（%2$s）\n\n您好，%2$s 客服團隊：\n\n本人謹就以下購買商品申請保固協助：\n• 商品：%1$s\n• 購買日期：%3$s\n• 支付金額：%4$s%5$s\n\n問題說明：\n%6$s\n\n我已備妥購買證明可供附上。請告知後續保固維修、更換或退款步驟。\n\n謝謝，\n[您的姓名]</string>
 </resources>

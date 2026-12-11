@@ -277,4 +277,43 @@
     <string name="notif_return_body">%1$s (%2$s) — Торкніться для перегляду.</string>
     <string name="calendar_return_title">Строк повернення: %1$s (%2$s)</string>
     <string name="calendar_warranty_title">Кінець гарантії: %1$s (%2$s)</string>
+
+    <!-- Engines, Policies, Billing & Localized Claim Fallback -->
+    <string name="status_extraction_ai">Витягнуто ШІ</string>
+    <string name="status_extraction_local">Локальний швидкий режим</string>
+    <string name="status_extraction_queued">Збережено локально • ШІ у черзі</string>
+    <string name="status_extraction_manual">Ручне введення</string>
+    <string name="engine_ocr_fast">Локальний OCR</string>
+    <string name="engine_ocr_qr_fast">Локальний QR + OCR</string>
+    <string name="engine_ocr_fallback">Локальний OCR</string>
+    <string name="engine_ocr_ai_queued">Локальна чернетка • ШІ у черзі</string>
+    <string name="engine_shared_text_fast">Поширений текст</string>
+    <string name="engine_shared_text_queued">Поширений текст • ШІ у черзі</string>
+    <string name="engine_ocr_max_retries">Локальний OCR (офлайн)</string>
+    <string name="engine_ai_primary">Gemini ШІ</string>
+    <string name="engine_ai_fallback">Gemini ШІ (швидкий)</string>
+    <string name="default_category_purchase">Покупка: %1$s</string>
+    <string name="policy_estimated_rule">Орієнтовне правило %1$s (повернення %2$dд)</string>
+    <string name="policy_return_warranty_summary">Повернення %1$dд • Гарантія %2$dм</string>
+    <string name="policy_return_only_summary">Термін повернення %1$dд</string>
+    <string name="ai_error_empty">Порожня відповідь ШІ</string>
+    <string name="ai_error_timeout">Тайм-аут ШІ — додано до фонової черги</string>
+    <string name="ai_error_quota">Квоту ШІ тимчасово вичерпано</string>
+    <string name="ai_error_unavailable">Витяг ШІ недоступний</string>
+    <string name="ai_error_simulated_quota">Імітація ліміту — додано в офлайн-чергу</string>
+    <string name="billing_session_required">Google Play Billing потребує активного екрана. PayPal і Ko-fi доступні.</string>
+    <string name="billing_unavailable_device">Google Play Billing недоступний на цьому пристрої. PayPal і Ko-fi доступні.</string>
+    <string name="billing_store_offline">Google Play Store зараз офлайн. PayPal і Ko-fi доступні.</string>
+    <string name="billing_not_configured">Google Play Billing недоступний для цієї збірки (%1$s).</string>
+    <string name="billing_products_unpublished">Варіанти підтримки в Play Store ще недоступні. PayPal і Ko-fi доступні.</string>
+    <string name="billing_load_tiers_failed">Не вдалося завантажити рівні Play Store (%1$s).</string>
+    <string name="billing_reconnecting">Повторне підключення до Google Play Billing…</string>
+    <string name="billing_keep_foreground">Залишайте застосунок відкритим, щоб завершити оплату Google Play.</string>
+    <string name="billing_launch_failed">Не вдалося запустити Play Billing (%1$s).</string>
+    <string name="billing_checkout_cancelled">Оплату в Google Play скасовано</string>
+    <string name="billing_generic_error">Помилка оплати (%1$s)</string>
+    <string name="billing_purchase_pending">Покупка очікує підтвердження в Google Play</string>
+    <string name="billing_offline_short">офлайн</string>
+    <string name="claim_fallback_serial_line">\n• Серійний номер / IMEI: %1$s</string>
+    <string name="claim_fallback_draft">Тема: Запит на гарантійну підтримку — %1$s (%2$s)\n\nВітаю, службо підтримки %2$s,\n\nЗвертаюся з проханням про гарантійну підтримку щодо наступної покупки:\n• Товар: %1$s\n• Дата покупки: %3$s\n• Сплачена сума: %4$s%5$s\n\nОпис проблеми:\n%6$s\n\nЧек про покупку готовий додати. Будь ласка, повідомте подальші кроки для ремонту, заміни чи повернення коштів.\n\nДякую,\n[Ваше ім\'я]</string>
 </resources>

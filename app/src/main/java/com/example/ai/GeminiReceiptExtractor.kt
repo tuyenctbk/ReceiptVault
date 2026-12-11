@@ -1,7 +1,9 @@
 package com.example.ai
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.util.Log
+import com.example.R
 import com.example.data.ReceiptCategory
 import com.example.data.ReceiptEntity
 import com.google.firebase.Firebase
@@ -65,7 +67,9 @@ sealed interface AiExtractionOutcome {
     data class FatalError(val message: String) : AiExtractionOutcome
 }
 
-class GeminiReceiptExtractor {
+class GeminiReceiptExtractor(
+    private val context: Context,
+) {
 
     private val receiptSchema = Schema.obj(
         properties = mapOf(
@@ -145,7 +149,7 @@ class GeminiReceiptExtractor {
     ): AiExtractionOutcome {
         if (simulateQuotaExceeded) {
             return AiExtractionOutcome.QuotaOrTransientExhausted(
-                "Simulated API Quota Exceeded (429) — queued offline for retry"
+                context.getString(R.string.ai_error_simulated_quota)
             )
         }
 
@@ -185,24 +189,28 @@ class GeminiReceiptExtractor {
             }
 
             if (jsonString.isBlank()) {
-                return AiExtractionOutcome.QuotaOrTransientExhausted("Empty AI response")
+                return AiExtractionOutcome.QuotaOrTransientExhausted(
+                    context.getString(R.string.ai_error_empty)
+                )
             }
             val parsed = parseStructuredJson(jsonString, modelUsed)
             AiExtractionOutcome.Success(parsed)
         } catch (e: TimeoutCancellationException) {
             Log.w(TAG, "AI extraction timed out across primary + fallback", e)
-            AiExtractionOutcome.QuotaOrTransientExhausted("AI service timed out — queued in background")
+            AiExtractionOutcome.QuotaOrTransientExhausted(
+                context.getString(R.string.ai_error_timeout)
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "AI extraction failed", e)
             if (isTransientOrQuotaFailure(e)) {
                 AiExtractionOutcome.QuotaOrTransientExhausted(
-                    e.localizedMessage ?: "AI quota temporarily exhausted"
+                    e.localizedMessage ?: context.getString(R.string.ai_error_quota)
                 )
             } else {
                 AiExtractionOutcome.FatalError(
-                    e.localizedMessage ?: "AI extraction unavailable"
+                    e.localizedMessage ?: context.getString(R.string.ai_error_unavailable)
                 )
             }
         }
@@ -219,10 +227,11 @@ class GeminiReceiptExtractor {
 
         val prompt = buildString {
             appendLine("Write a concise, polite, firm warranty or return claim email ready for the customer to send.")
+            appendLine("Write the email in ${Locale.getDefault().getDisplayLanguage(Locale.ENGLISH)}.")
             appendLine("Include a clear Subject line, purchase summary, and requested resolution (repair, replacement, or refund).")
             appendLine("Store: ${receipt.storeName}")
             appendLine("Item: ${receipt.itemTitle}")
-            appendLine("Category: ${receipt.parsedCategory.displayName}")
+            appendLine("Category: ${context.getString(receipt.parsedCategory.labelRes)}")
             appendLine("Amount Paid: ${receipt.currency} ${String.format(Locale.US, "%.2f", receipt.totalAmount)}")
             appendLine("Purchase Date: ${VaultDate.formatIso(receipt.purchaseDateEpochDay)}")
             if (receipt.serialNumber.isNotBlank()) appendLine("Serial / IMEI: ${receipt.serialNumber}")
@@ -260,26 +269,22 @@ class GeminiReceiptExtractor {
         receipt: ReceiptEntity,
         issueDescription: String,
     ): String {
-        val purchaseDate = VaultDate.formatIso(receipt.purchaseDateEpochDay)
-        val serialLine = if (receipt.serialNumber.isNotBlank()) "\nSerial / IMEI: ${receipt.serialNumber}" else ""
-        return """
-Subject: Warranty Support Request — ${receipt.itemTitle} (${receipt.storeName})
-
-Hello ${receipt.storeName} Customer Support,
-
-I am writing to request warranty assistance for the following purchase:
-• Item: ${receipt.itemTitle}
-• Purchase Date: $purchaseDate
-• Total Paid: ${receipt.currency} ${String.format(Locale.US, "%.2f", receipt.totalAmount)}$serialLine
-
-Issue Description:
-$issueDescription
-
-I have my proof of purchase ready to attach. Please let me know the next steps for a warranty repair, replacement, or refund.
-
-Thank you,
-[Your Name]
-        """.trimIndent()
+        val purchaseDate = VaultDate.formatShort(receipt.purchaseDateEpochDay)
+        val serialLine = if (receipt.serialNumber.isNotBlank()) {
+            context.getString(R.string.claim_fallback_serial_line, receipt.serialNumber)
+        } else {
+            ""
+        }
+        val paidFormatted = "${receipt.currency} ${String.format(Locale.getDefault(), "%.2f", receipt.totalAmount)}"
+        return context.getString(
+            R.string.claim_fallback_draft,
+            receipt.itemTitle,
+            receipt.storeName,
+            purchaseDate,
+            paidFormatted,
+            serialLine,
+            issueDescription,
+        )
     }
 
     private suspend fun <T> runWithFallback(
@@ -289,7 +294,7 @@ Thank you,
     ): Pair<String, T> {
         try {
             val res = withTimeout(PRIMARY_TIMEOUT_MS) { block(primary) }
-            return "Gemini 4 Hydrogen" to res
+            return context.getString(R.string.engine_ai_primary) to res
         } catch (e: TimeoutCancellationException) {
             currentCoroutineContext().ensureActive()
             Log.w(TAG, "Primary model timed out; failing over to gemini-3.5-flash-lite", e)
@@ -300,7 +305,7 @@ Thank you,
             Log.w(TAG, "Primary model hit transient/quota error; failing over to gemini-3.5-flash-lite", e)
         }
         val fallbackRes = withTimeout(FALLBACK_TIMEOUT_MS) { block(fallback) }
-        return "Gemini 3.5 Flash-Lite (Fallback)" to fallbackRes
+        return context.getString(R.string.engine_ai_fallback) to fallbackRes
     }
 
     private fun isTransientOrQuotaFailure(e: Exception): Boolean {
@@ -319,7 +324,8 @@ Thank you,
     }
 
     private fun parseStructuredJson(jsonString: String, modelUsed: String): StructuredReceiptAiResult {
-        val json = JSONObject(jsonString)
+        val cleaned = extractJsonObject(jsonString)
+        val json = JSONObject(cleaned)
         val returnDays = if (json.has("returnDaysFromPurchase") && !json.isNull("returnDaysFromPurchase")) {
             json.optInt("returnDaysFromPurchase", -1).takeIf { it > 0 }
         } else null
@@ -327,20 +333,38 @@ Thank you,
             json.optInt("warrantyMonthsFromPurchase", -1).takeIf { it >= 0 }
         } else null
 
+        val rawCurrency = json.optString("currency", "USD").trim().uppercase(Locale.US)
+        val safeCurrency = if (rawCurrency.length == 3 && rawCurrency.all { it.isLetter() }) rawCurrency else "USD"
+
         return StructuredReceiptAiResult(
-            storeName = json.optString("storeName").ifBlank { "Store" },
-            itemTitle = json.optString("itemTitle").ifBlank { "Purchase" },
+            storeName = json.optString("storeName").trim().ifBlank { context.getString(R.string.default_store_name) },
+            itemTitle = json.optString("itemTitle").trim().ifBlank { context.getString(R.string.default_item_title) },
             category = ReceiptCategory.fromRaw(json.optString("category")),
-            totalAmount = json.optDouble("totalAmount", 0.0).takeIf { !it.isNaN() } ?: 0.0,
-            currency = json.optString("currency", "USD").ifBlank { "USD" },
-            purchaseDateIso = json.optString("purchaseDateIso").takeIf { it.isNotBlank() && it != "null" },
+            totalAmount = json.optDouble("totalAmount", 0.0).takeIf { !it.isNaN() && it >= 0.0 } ?: 0.0,
+            currency = safeCurrency,
+            purchaseDateIso = json.optString("purchaseDateIso").trim().takeIf { it.isNotBlank() && it != "null" },
             returnDaysFromPurchase = returnDays,
             returnDateExplicitlyPrinted = json.optBoolean("returnDateExplicitlyPrinted", false),
             warrantyMonthsFromPurchase = warrantyMonths,
             warrantyDateExplicitlyPrinted = json.optBoolean("warrantyDateExplicitlyPrinted", false),
-            serialNumber = json.optString("serialNumber").takeIf { it != "null" }.orEmpty(),
-            policySummary = json.optString("policySummary").orEmpty(),
+            serialNumber = json.optString("serialNumber").trim().takeIf { it != "null" }.orEmpty(),
+            policySummary = json.optString("policySummary").trim(),
             modelUsed = modelUsed,
         )
+    }
+
+    private fun extractJsonObject(raw: String): String {
+        val trimmed = raw.trim()
+            .removePrefix("```json")
+            .removePrefix("```")
+            .removeSuffix("```")
+            .trim()
+        val firstBrace = trimmed.indexOf('{')
+        val lastBrace = trimmed.lastIndexOf('}')
+        return if (firstBrace >= 0 && lastBrace > firstBrace) {
+            trimmed.substring(firstBrace, lastBrace + 1)
+        } else {
+            trimmed
+        }
     }
 }

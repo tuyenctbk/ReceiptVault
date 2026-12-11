@@ -1,5 +1,6 @@
 package com.example.util
 
+import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -20,9 +21,11 @@ object VaultDate {
             SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = utcTz }
     }
 
-    private val shortFormatter = object : ThreadLocal<SimpleDateFormat>() {
-        override fun initialValue(): SimpleDateFormat =
-            SimpleDateFormat("MMM d, yyyy", Locale.US).apply { timeZone = utcTz }
+    private val shortFormatter = object : ThreadLocal<Pair<Locale, DateFormat>>() {
+        override fun initialValue(): Pair<Locale, DateFormat> {
+            val loc = Locale.getDefault()
+            return loc to DateFormat.getDateInstance(DateFormat.MEDIUM, loc).apply { timeZone = utcTz }
+        }
     }
 
     fun todayEpochDay(): Long {
@@ -71,6 +74,21 @@ object VaultDate {
 
     fun plusYears(epochDay: Long, years: Int): Long = plusMonths(epochDay, years * 12)
 
+    fun monthsBetween(startEpochDay: Long, endEpochDay: Long): Int {
+        if (endEpochDay <= startEpochDay) return 0
+        val startCal = Calendar.getInstance(utcTz).apply {
+            timeInMillis = TimeUnit.DAYS.toMillis(startEpochDay)
+        }
+        val endCal = Calendar.getInstance(utcTz).apply {
+            timeInMillis = TimeUnit.DAYS.toMillis(endEpochDay)
+        }
+        val yearDiff = endCal.get(Calendar.YEAR) - startCal.get(Calendar.YEAR)
+        val monthDiff = endCal.get(Calendar.MONTH) - startCal.get(Calendar.MONTH)
+        val dayDiff = endCal.get(Calendar.DAY_OF_MONTH) - startCal.get(Calendar.DAY_OF_MONTH)
+        val rawMonths = yearDiff * 12 + monthDiff + if (dayDiff >= 15) 1 else 0
+        return rawMonths.coerceAtLeast(1)
+    }
+
     fun formatIso(epochDay: Long): String {
         val millis = TimeUnit.DAYS.toMillis(epochDay)
         return isoFormatter.get()!!.format(Date(millis))
@@ -78,7 +96,16 @@ object VaultDate {
 
     fun formatShort(epochDay: Long): String {
         val millis = TimeUnit.DAYS.toMillis(epochDay)
-        return shortFormatter.get()!!.format(Date(millis))
+        val currentLocale = Locale.getDefault()
+        val cached = shortFormatter.get()
+        val fmt = if (cached != null && cached.first == currentLocale) {
+            cached.second
+        } else {
+            DateFormat.getDateInstance(DateFormat.MEDIUM, currentLocale).apply { timeZone = utcTz }.also {
+                shortFormatter.set(currentLocale to it)
+            }
+        }
+        return fmt.format(Date(millis))
     }
 
     fun epochDayToLocal9AmMillis(epochDay: Long): Long {

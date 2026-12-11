@@ -277,4 +277,43 @@
     <string name="notif_return_body">%1$s (%2$s) — Ketuk untuk melihat bukti.</string>
     <string name="calendar_return_title">Batas retur: %1$s (%2$s)</string>
     <string name="calendar_warranty_title">Garansi berakhir: %1$s (%2$s)</string>
+
+    <!-- Engines, Policies, Billing & Localized Claim Fallback -->
+    <string name="status_extraction_ai">Diekstrak AI</string>
+    <string name="status_extraction_local">Jalur Cepat Lokal</string>
+    <string name="status_extraction_queued">Tersimpan lokal • Antrean AI</string>
+    <string name="status_extraction_manual">Input Manual</string>
+    <string name="engine_ocr_fast">OCR di Perangkat</string>
+    <string name="engine_ocr_qr_fast">QR + OCR Lokal</string>
+    <string name="engine_ocr_fallback">OCR di Perangkat</string>
+    <string name="engine_ocr_ai_queued">Draf Lokal • Antrean AI</string>
+    <string name="engine_shared_text_fast">Teks Dibagikan</string>
+    <string name="engine_shared_text_queued">Teks Dibagikan • Antrean AI</string>
+    <string name="engine_ocr_max_retries">OCR di Perangkat (Offline)</string>
+    <string name="engine_ai_primary">Gemini AI</string>
+    <string name="engine_ai_fallback">Gemini AI (Cepat)</string>
+    <string name="default_category_purchase">Pembelian %1$s</string>
+    <string name="policy_estimated_rule">Perkiraan aturan %1$s (retur %2$dh)</string>
+    <string name="policy_return_warranty_summary">Retur %1$dh • Garansi %2$dbln</string>
+    <string name="policy_return_only_summary">Batas retur %1$dh</string>
+    <string name="ai_error_empty">Respons AI kosong</string>
+    <string name="ai_error_timeout">Layanan AI habis waktu — masuk antrean latar belakang</string>
+    <string name="ai_error_quota">Kuota AI habis sementara</string>
+    <string name="ai_error_unavailable">Ekstraksi AI tidak tersedia</string>
+    <string name="ai_error_simulated_quota">Simulasi batas kuota — masuk antrean offline</string>
+    <string name="billing_session_required">Google Play Billing memerlukan sesi layar aktif. PayPal &amp; Ko-fi tetap tersedia.</string>
+    <string name="billing_unavailable_device">Google Play Billing tidak tersedia di perangkat ini. PayPal &amp; Ko-fi tetap tersedia.</string>
+    <string name="billing_store_offline">Google Play Store sedang offline. PayPal &amp; Ko-fi tetap tersedia.</string>
+    <string name="billing_not_configured">Google Play Billing tidak tersedia untuk build ini (%1$s).</string>
+    <string name="billing_products_unpublished">Item dukungan Play Store belum tersedia. PayPal &amp; Ko-fi tetap tersedia.</string>
+    <string name="billing_load_tiers_failed">Gagal memuat tingkat dukungan Play Store (%1$s).</string>
+    <string name="billing_reconnecting">Menghubungkan ulang ke Google Play Billing…</string>
+    <string name="billing_keep_foreground">Harap tetap buka aplikasi di layar untuk menyelesaikan Google Play Billing.</string>
+    <string name="billing_launch_failed">Tidak dapat membuka Play Billing (%1$s).</string>
+    <string name="billing_checkout_cancelled">Pembayaran Google Play dibatalkan</string>
+    <string name="billing_generic_error">Kesalahan penagihan (%1$s)</string>
+    <string name="billing_purchase_pending">Pembelian menunggu konfirmasi di Google Play</string>
+    <string name="billing_offline_short">offline</string>
+    <string name="claim_fallback_serial_line">\n• Nomor Seri / IMEI: %1$s</string>
+    <string name="claim_fallback_draft">Subjek: Permintaan Dukungan Garansi — %1$s (%2$s)\n\nHalo Layanan Pelanggan %2$s,\n\nSaya mengajukan permohonan bantuan garansi untuk pembelian berikut:\n• Produk: %1$s\n• Tanggal Pembelian: %3$s\n• Total Bayar: %4$s%5$s\n\nDeskripsi Masalah:\n%6$s\n\nBukti pembelian saya siap dilampirkan. Mohon informasikan langkah selanjutnya untuk perbaikan, penggantian, atau pengembalian dana.\n\nTerima kasih,\n[Nama Anda]</string>
 </resources>

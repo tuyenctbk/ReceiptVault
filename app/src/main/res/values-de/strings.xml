@@ -267,4 +267,43 @@
     <string name="notif_return_body">%1$s (%2$s) — Tippen zum Öffnen.</string>
     <string name="calendar_return_title">Rückgabefrist: %1$s (%2$s)</string>
     <string name="calendar_warranty_title">Garantieende: %1$s (%2$s)</string>
+
+    <!-- Engines, Policies, Billing & Localized Claim Fallback -->
+    <string name="status_extraction_ai">KI-extrahiert</string>
+    <string name="status_extraction_local">Lokaler Schnellpfad</string>
+    <string name="status_extraction_queued">Lokal gespeichert • KI-Warteschlange</string>
+    <string name="status_extraction_manual">Manuelle Eingabe</string>
+    <string name="engine_ocr_fast">Geräte-OCR</string>
+    <string name="engine_ocr_qr_fast">Geräte-QR + OCR</string>
+    <string name="engine_ocr_fallback">Geräte-OCR</string>
+    <string name="engine_ocr_ai_queued">Lokaler Entwurf • KI wartet</string>
+    <string name="engine_shared_text_fast">Geteilter Text</string>
+    <string name="engine_shared_text_queued">Geteilter Text • KI wartet</string>
+    <string name="engine_ocr_max_retries">Geräte-OCR (Offline)</string>
+    <string name="engine_ai_primary">Gemini KI</string>
+    <string name="engine_ai_fallback">Gemini KI (Schnell)</string>
+    <string name="default_category_purchase">%1$s-Kauf</string>
+    <string name="policy_estimated_rule">Geschätzte %1$s-Regel (%2$dT Rückgabe)</string>
+    <string name="policy_return_warranty_summary">%1$dT Rückgabe • %2$dM Garantie</string>
+    <string name="policy_return_only_summary">%1$dT Rückgabefrist</string>
+    <string name="ai_error_empty">Leere KI-Antwort</string>
+    <string name="ai_error_timeout">KI-Zeitüberschreitung — im Hintergrund eingereiht</string>
+    <string name="ai_error_quota">KI-Kontingent vorübergehend erschöpft</string>
+    <string name="ai_error_unavailable">KI-Extraktion nicht verfügbar</string>
+    <string name="ai_error_simulated_quota">Simuliertes Kontingentlimit — offline eingereiht</string>
+    <string name="billing_session_required">Google Play Billing erfordert eine aktive Sitzung. PayPal &amp; Ko-fi sind weiterhin verfügbar.</string>
+    <string name="billing_unavailable_device">Google Play Billing ist auf diesem Gerät nicht verfügbar. PayPal &amp; Ko-fi sind weiterhin verfügbar.</string>
+    <string name="billing_store_offline">Google Play Store ist derzeit offline. PayPal &amp; Ko-fi sind weiterhin verfügbar.</string>
+    <string name="billing_not_configured">Google Play Billing für diesen Build nicht verfügbar (%1$s).</string>
+    <string name="billing_products_unpublished">Play-Store-Trinkgelder sind noch nicht verfügbar. PayPal &amp; Ko-fi sind weiterhin verfügbar.</string>
+    <string name="billing_load_tiers_failed">Play-Store-Stufen konnten nicht geladen werden (%1$s).</string>
+    <string name="billing_reconnecting">Verbindung zu Google Play Billing wird wiederhergestellt…</string>
+    <string name="billing_keep_foreground">Bitte halte die App im Vordergrund, um Google Play Billing abzuschließen.</string>
+    <string name="billing_launch_failed">Play Billing konnte nicht gestartet werden (%1$s).</string>
+    <string name="billing_checkout_cancelled">Google Play-Zahlung abgebrochen</string>
+    <string name="billing_generic_error">Abrechnungsfehler (%1$s)</string>
+    <string name="billing_purchase_pending">Kauf wartet auf Bestätigung in Google Play</string>
+    <string name="billing_offline_short">offline</string>
+    <string name="claim_fallback_serial_line">\n• Seriennr. / IMEI: %1$s</string>
+    <string name="claim_fallback_draft">Betreff: Garantieanfrage — %1$s (%2$s)\n\nHallo %2$s Kundenservice,\n\nich bitte um Unterstützung im Rahmen der Garantie für folgenden Kauf:\n• Artikel: %1$s\n• Kaufdatum: %3$s\n• Bezahlter Betrag: %4$s%5$s\n\nFehlerbeschreibung:\n%6$s\n\nDen Kaufbeleg kann ich jederzeit beifügen. Bitte teilen Sie mir die nächsten Schritte für Reparatur, Ersatz oder Erstattung mit.\n\nVielen Dank,\n[Ihr Name]</string>
 </resources>

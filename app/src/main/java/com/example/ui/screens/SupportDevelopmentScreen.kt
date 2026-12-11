@@ -9,6 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -33,11 +35,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
@@ -51,6 +53,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -63,8 +66,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -128,11 +134,16 @@ fun SupportDevelopmentScreen(
         }
     }
 
-    val qrBitmap: Bitmap? = remember(paypalUrl) {
-        QrCodeGenerator.generateQrBitmap(paypalUrl, sizePx = 512)
+    val qrBitmap: Bitmap? by produceState<Bitmap?>(initialValue = null, key1 = paypalUrl) {
+        value = withContext(Dispatchers.Default) {
+            QrCodeGenerator.generateQrBitmap(paypalUrl, sizePx = 512)
+        }
     }
 
     val kofiUrl = DonationChannels.KOFI_URL
+    val paypalBrand = stringResource(R.string.brand_paypal)
+    val kofiBrand = stringResource(R.string.brand_kofi)
+    val paypalKofiBrand = stringResource(R.string.brand_paypal_kofi)
 
     fun openDonationUrl(url: String, label: String) {
         val parsedUri = Uri.parse(url)
@@ -257,7 +268,7 @@ fun SupportDevelopmentScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Button(
-                    onClick = { openDonationUrl(paypalUrl, "PayPal") },
+                    onClick = { openDonationUrl(paypalUrl, paypalBrand) },
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -268,13 +279,13 @@ fun SupportDevelopmentScreen(
                         .heightIn(min = 54.dp)
                         .testTag("support_quick_paypal_button"),
                 ) {
-                    Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.support_btn_paypal), style = MaterialTheme.typography.titleSmall)
                 }
 
                 FilledTonalButton(
-                    onClick = { openDonationUrl(kofiUrl, "Ko-fi") },
+                    onClick = { openDonationUrl(kofiUrl, kofiBrand) },
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = vaultColors.goldContainer,
@@ -293,13 +304,19 @@ fun SupportDevelopmentScreen(
 
             // CHANNEL 1: PayPal & Live QR Code
             Card(
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
                 Column(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    val supportChipColors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -330,7 +347,8 @@ fun SupportDevelopmentScreen(
                                     showCustomInput = false
                                     selectedPreset = tier
                                 },
-                                label = { Text("$$tier", style = MonoChipStyle) },
+                                label = { Text(stringResource(R.string.support_tier_usd, tier), style = MonoChipStyle) },
+                                colors = supportChipColors,
                                 modifier = Modifier.testTag("support_paypal_tier_$tier"),
                             )
                         }
@@ -338,6 +356,7 @@ fun SupportDevelopmentScreen(
                             selected = showCustomInput,
                             onClick = { showCustomInput = true },
                             label = { Text(stringResource(R.string.support_any_amount)) },
+                            colors = supportChipColors,
                             modifier = Modifier.testTag("support_paypal_tier_custom"),
                         )
                     }
@@ -364,7 +383,7 @@ fun SupportDevelopmentScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        if (qrBitmap != null) {
+                        qrBitmap?.let { bmp ->
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
                                 color = Color.White,
@@ -378,7 +397,7 @@ fun SupportDevelopmentScreen(
                                     ),
                             ) {
                                 Image(
-                                    bitmap = qrBitmap.asImageBitmap(),
+                                    bitmap = bmp.asImageBitmap(),
                                     contentDescription = stringResource(R.string.support_paypal_title),
                                     modifier = Modifier.padding(8.dp),
                                 )
@@ -395,12 +414,12 @@ fun SupportDevelopmentScreen(
                                 color = MaterialTheme.colorScheme.primary,
                             )
                             Button(
-                                onClick = { openDonationUrl(paypalUrl, "PayPal") },
+                                onClick = { openDonationUrl(paypalUrl, paypalBrand) },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("support_open_paypal_button"),
                             ) {
-                                Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
                                 Text(stringResource(R.string.support_open_paypal))
                             }
@@ -410,16 +429,22 @@ fun SupportDevelopmentScreen(
                             ) {
                                 OutlinedButton(
                                     onClick = {
-                                        context.copyToClipboard("PayPal", paypalUrl)
-                                        onFeedbackMessage(context.getString(R.string.toast_link_copied, "PayPal"))
+                                        context.copyToClipboard(paypalBrand, paypalUrl)
+                                        onFeedbackMessage(context.getString(R.string.toast_link_copied, paypalBrand))
                                     },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                                     modifier = Modifier
                                         .weight(1f)
                                         .testTag("support_copy_paypal_button"),
                                 ) {
-                                    Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.action_copy), modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.action_copy), modifier = Modifier.size(15.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text(stringResource(R.string.action_copy))
+                                    Text(
+                                        text = stringResource(R.string.action_copy),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                    )
                                 }
                                 OutlinedButton(
                                     onClick = {
@@ -429,13 +454,19 @@ fun SupportDevelopmentScreen(
                                             chooserTitle = context.getString(R.string.action_share),
                                         )
                                     },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                                     modifier = Modifier
                                         .weight(1f)
                                         .testTag("support_share_paypal_button"),
                                 ) {
-                                    Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.action_share), modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.action_share), modifier = Modifier.size(15.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text(stringResource(R.string.action_share))
+                                    Text(
+                                        text = stringResource(R.string.action_share),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                    )
                                 }
                             }
                         }
@@ -445,7 +476,9 @@ fun SupportDevelopmentScreen(
 
             // CHANNEL 2: Ko-fi Tip Jar
             Card(
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
                 Column(
@@ -476,7 +509,7 @@ fun SupportDevelopmentScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         FilledTonalButton(
-                            onClick = { openDonationUrl(kofiUrl, "Ko-fi") },
+                            onClick = { openDonationUrl(kofiUrl, kofiBrand) },
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("support_open_kofi_button"),
@@ -487,8 +520,8 @@ fun SupportDevelopmentScreen(
                         }
                         OutlinedButton(
                             onClick = {
-                                context.copyToClipboard("Ko-fi", kofiUrl)
-                                onFeedbackMessage(context.getString(R.string.toast_link_copied, "Ko-fi"))
+                                context.copyToClipboard(kofiBrand, kofiUrl)
+                                onFeedbackMessage(context.getString(R.string.toast_link_copied, kofiBrand))
                             },
                             modifier = Modifier.testTag("support_copy_kofi_button"),
                         ) {
@@ -512,7 +545,9 @@ fun SupportDevelopmentScreen(
 
             // CHANNEL 3: Google Play In-App Support (Activity-Scoped BillingManager)
             Card(
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
                 Column(
@@ -578,7 +613,13 @@ fun SupportDevelopmentScreen(
                                         onClick = { onLaunchPlayTip(activity, product) },
                                         modifier = Modifier.testTag("play_billing_tip_${product.productId}"),
                                     ) {
-                                        Text("${product.title} • ${product.formattedPrice}")
+                                        Text(
+                                            stringResource(
+                                                R.string.support_product_price,
+                                                product.title,
+                                                product.formattedPrice,
+                                            )
+                                        )
                                     }
                                 }
                             }
@@ -603,7 +644,7 @@ fun SupportDevelopmentScreen(
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                             ) {
                                 Text(
-                                    text = billingState.reason,
+                                    text = billingState.reason.ifBlank { stringResource(R.string.billing_session_required) },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(12.dp),
@@ -629,6 +670,7 @@ fun SupportDevelopmentScreen(
 
             // Supporter Badge Activation Card
             Card(
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = vaultColors.goldContainer,
@@ -670,7 +712,7 @@ fun SupportDevelopmentScreen(
                             style = MaterialTheme.typography.bodySmall,
                         )
                         Button(
-                            onClick = { onConfirmSupporter("PayPal / Ko-fi") },
+                            onClick = { onConfirmSupporter(paypalKofiBrand) },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("support_activate_badge_button"),

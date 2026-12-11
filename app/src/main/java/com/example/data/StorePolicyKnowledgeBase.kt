@@ -9,7 +9,7 @@ data class PolicySuggestion(
     val storeDisplayName: String,
     val returnDays: Int,
     val warrantyMonths: Int,
-    val policyNote: String,
+    val isKnownRetailer: Boolean = false,
 )
 
 data class LocalHeuristicExtraction(
@@ -25,39 +25,70 @@ data class LocalHeuristicExtraction(
     val warrantyDateVerified: Boolean,
     val serialNumber: String,
     val confidenceScore: Float,
-    val engineLabel: String,
+    val hasQrPayload: Boolean = false,
 )
 
 object StorePolicyKnowledgeBase {
     private val knownRetailers = listOf(
-        PolicySuggestion("Apple Store", 14, 12, "14-day return window; 1-year limited warranty"),
-        PolicySuggestion("Best Buy", 15, 12, "15-day standard electronics return; 1-yr manufacturer warranty"),
-        PolicySuggestion("Amazon", 30, 12, "30-day return window for most items"),
-        PolicySuggestion("Target", 90, 12, "90-day standard return (30 days for most electronics)"),
-        PolicySuggestion("Walmart", 90, 12, "90-day return (30 days for consumer electronics)"),
-        PolicySuggestion("Costco", 90, 24, "90-day electronics return; Costco 2-year appliance/TV warranty"),
-        PolicySuggestion("Home Depot", 90, 12, "90-day return; manufacturer tool warranty"),
-        PolicySuggestion("Lowe's", 90, 12, "90-day return (48h/30d major appliances)"),
-        PolicySuggestion("IKEA", 180, 24, "180-day opened / 365-day unopened return policy"),
-        PolicySuggestion("B&H Photo", 30, 12, "30-day return window; 1-year manufacturer warranty"),
-        PolicySuggestion("Micro Center", 15, 12, "15-day laptop/CPU return; 30-day accessories"),
-        PolicySuggestion("Uniqlo", 30, 0, "30-day unworn apparel return with tags"),
-        PolicySuggestion("Nike", 60, 0, "60-day wear-test return window"),
-        PolicySuggestion("CVS Pharmacy", 60, 0, "60-day return; FSA/HSA eligible items"),
-        PolicySuggestion("Walgreens", 30, 0, "30-day return; FSA/HSA eligible items"),
-        PolicySuggestion("Dien May Xanh", 30, 24, "30-day 1-for-1 defect exchange; 12-24m warranty"),
-        PolicySuggestion("FPT Shop", 30, 12, "30-day defect exchange; 12-month official warranty"),
-        PolicySuggestion("CellphoneS", 30, 12, "30-day 1-for-1 hardware exchange; 12-month warranty"),
+        PolicySuggestion("Apple Store", 14, 12, isKnownRetailer = true),
+        PolicySuggestion("Best Buy", 15, 12, isKnownRetailer = true),
+        PolicySuggestion("Amazon", 30, 12, isKnownRetailer = true),
+        PolicySuggestion("Target", 90, 12, isKnownRetailer = true),
+        PolicySuggestion("Walmart", 90, 12, isKnownRetailer = true),
+        PolicySuggestion("Costco", 90, 24, isKnownRetailer = true),
+        PolicySuggestion("Home Depot", 90, 12, isKnownRetailer = true),
+        PolicySuggestion("Lowe's", 90, 12, isKnownRetailer = true),
+        PolicySuggestion("IKEA", 180, 24, isKnownRetailer = true),
+        PolicySuggestion("B&H Photo", 30, 12, isKnownRetailer = true),
+        PolicySuggestion("Micro Center", 15, 12, isKnownRetailer = true),
+        PolicySuggestion("Uniqlo", 30, 0, isKnownRetailer = true),
+        PolicySuggestion("Nike", 60, 0, isKnownRetailer = true),
+        PolicySuggestion("CVS Pharmacy", 60, 0, isKnownRetailer = true),
+        PolicySuggestion("Walgreens", 30, 0, isKnownRetailer = true),
+        PolicySuggestion("Dien May Xanh", 30, 24, isKnownRetailer = true),
+        PolicySuggestion("FPT Shop", 30, 12, isKnownRetailer = true),
+        PolicySuggestion("CellphoneS", 30, 12, isKnownRetailer = true),
     )
 
-    fun lookupPolicy(storeName: String, category: ReceiptCategory): PolicySuggestion {
-        val normalized = storeName.trim().lowercase(Locale.US)
-        val matched = knownRetailers.firstOrNull { retailer ->
-            normalized.contains(retailer.storeDisplayName.lowercase(Locale.US)) ||
-                retailer.storeDisplayName.lowercase(Locale.US).split(" ").any { word ->
-                    word.length >= 4 && normalized.contains(word)
+    private val retailerAliases: Map<String, List<String>> = mapOf(
+        "Apple Store" to listOf("apple store", "apple.com", "apple retail", "apple"),
+        "Best Buy" to listOf("best buy", "bestbuy"),
+        "Amazon" to listOf("amazon"),
+        "Target" to listOf("target"),
+        "Walmart" to listOf("walmart", "wal-mart"),
+        "Costco" to listOf("costco"),
+        "Home Depot" to listOf("home depot", "homedepot"),
+        "Lowe's" to listOf("lowe's", "lowes"),
+        "IKEA" to listOf("ikea"),
+        "B&H Photo" to listOf("b&h photo", "b&h", "bhphoto"),
+        "Micro Center" to listOf("micro center", "microcenter"),
+        "Uniqlo" to listOf("uniqlo"),
+        "Nike" to listOf("nike"),
+        "CVS Pharmacy" to listOf("cvs pharmacy", "cvs/pharmacy", "cvs"),
+        "Walgreens" to listOf("walgreens"),
+        "Dien May Xanh" to listOf("dien may xanh", "điện máy xanh", "dienmayxanh"),
+        "FPT Shop" to listOf("fpt shop", "fptshop"),
+        "CellphoneS" to listOf("cellphones"),
+    )
+
+    private fun findMatchingRetailer(text: String): PolicySuggestion? {
+        val normalized = text.trim().lowercase(Locale.US)
+        if (normalized.isEmpty()) return null
+        return knownRetailers.firstOrNull { retailer ->
+            val aliases = retailerAliases[retailer.storeDisplayName]
+                ?: listOf(retailer.storeDisplayName.lowercase(Locale.US))
+            aliases.any { alias ->
+                if (alias.length <= 4 && alias.all { it.isLetter() }) {
+                    Regex("""\b${Regex.escape(alias)}\b""").containsMatchIn(normalized)
+                } else {
+                    normalized.contains(alias)
                 }
+            }
         }
+    }
+
+    fun lookupPolicy(storeName: String, category: ReceiptCategory): PolicySuggestion {
+        val matched = findMatchingRetailer(storeName)
         if (matched != null) {
             val adjustedReturn = when {
                 (matched.storeDisplayName == "Target" || matched.storeDisplayName == "Walmart") &&
@@ -72,10 +103,10 @@ object StorePolicyKnowledgeBase {
             return matched.copy(returnDays = adjustedReturn, warrantyMonths = warranty)
         }
         return PolicySuggestion(
-            storeDisplayName = storeName.ifBlank { "Retailer" },
+            storeDisplayName = storeName.trim(),
             returnDays = category.defaultReturnDays,
             warrantyMonths = category.defaultWarrantyMonths,
-            policyNote = "Estimated ${category.displayName.lowercase(Locale.US)} rule (${category.defaultReturnDays}d return)",
+            isKnownRetailer = false,
         )
     }
 
@@ -113,35 +144,40 @@ object StorePolicyKnowledgeBase {
         }
         val lines = combined.lines().map { it.trim() }.filter { it.isNotEmpty() }
 
-        val matchedRetailer = knownRetailers.firstOrNull { r ->
-            combined.lowercase(Locale.US).contains(r.storeDisplayName.lowercase(Locale.US))
-        }
+        val matchedRetailer = findMatchingRetailer(combined)
         val detectedStore = matchedRetailer?.storeDisplayName ?: lines.firstOrNull { line ->
             line.length in 3..36 &&
                 !line.startsWith("http", ignoreCase = true) &&
                 line.count { it.isLetter() } >= 3
-        }.orEmpty().ifBlank { "Scanned Store" }
+        }.orEmpty()
 
         val category = inferCategory(combined, detectedStore)
 
         val currency = when {
-            combined.contains("EUR") || combined.contains("€") -> "EUR"
-            combined.contains("GBP") || combined.contains("£") -> "GBP"
-            combined.contains("VND") || combined.contains("₫") -> "VND"
+            combined.contains("€") || Regex("""\bEUR\b""").containsMatchIn(combined) -> "EUR"
+            combined.contains("£") || Regex("""\bGBP\b""").containsMatchIn(combined) -> "GBP"
+            combined.contains("₫") || Regex("""\bVND\b""").containsMatchIn(combined) -> "VND"
+            combined.contains("$") || Regex("""\bUSD\b""").containsMatchIn(combined) -> "USD"
             else -> defaultCurrency
         }
 
-        val totalRegex = Regex("""(?i)(?:total|amount\s*due|grand\s*total|balance|paid)\s*[:\-]?\s*[$€£]?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d{1,6}(?:[.,]\d{2})?)""")
-        val moneyRegex = Regex("""[$€£]\s*(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d{1,6}(?:[.,]\d{2})?)""")
-        val totalFromLabel = totalRegex.findAll(combined)
+        val amountPattern = """(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?|\d{1,9}(?:[.,]\d{2})?)"""
+        val totalRegex = Regex("""(?i)(?:(?<!sub)\btotal\b|amount\s*due|grand\s*total|balance\s*due|total\s*paid|tổng\s*cộng|thành\s*tiền)\s*[:\-]?\s*[$€£₫]?\s*$amountPattern""")
+        val moneyRegex = Regex("""[$€£₫]\s*$amountPattern|$amountPattern\s*(?:VND|₫|USD|EUR|GBP)\b""", RegexOption.IGNORE_CASE)
+        val totalFromLabel = combined.lines()
+            .filterNot { it.contains("subtotal", ignoreCase = true) || it.contains("sub-total", ignoreCase = true) }
+            .flatMap { line -> totalRegex.findAll(line).toList() }
             .mapNotNull { parseLocalizedAmount(it.groupValues[1]) }
             .maxOrNull()
         val maxCurrencyValue = moneyRegex.findAll(combined)
-            .mapNotNull { parseLocalizedAmount(it.groupValues[1]) }
+            .mapNotNull { m ->
+                val raw = m.groupValues[1].ifBlank { m.groupValues[2] }
+                parseLocalizedAmount(raw)
+            }
             .maxOrNull()
         val totalAmount = totalFromLabel ?: maxCurrencyValue ?: 0.0
 
-        val detectedPurchaseDay = extractEpochDay(combined)
+        val detectedPurchaseDay = extractPurchaseEpochDay(combined)
         val purchaseDay = detectedPurchaseDay ?: VaultDate.todayEpochDay()
 
         val explicitReturnDay = extractKeywordEpochDay(combined, listOf("return by", "return before", "return deadline", "refund until"))
@@ -170,28 +206,33 @@ object StorePolicyKnowledgeBase {
         val serialRegex = Regex("""(?i)(?:S/N|SN|Serial|IMEI)\s*[:#\-]?\s*([A-Z0-9\-]{6,22})""")
         val serialNumber = serialRegex.find(combined)?.groupValues?.getOrNull(1).orEmpty()
 
+        val metadataPrefixes = listOf(
+            "store:", "store #", "order #", "order:", "receipt", "invoice", "purchase date",
+            "date:", "sku", "qty", "s/n", "sn:", "serial", "imei", "return ", "refund",
+            "warranty", "subtotal", "sub-total", "sales tax", "tax:", "total:", "total ",
+            "grand total", "balance", "thank you", "address:", "tel:", "phone:", "cashier",
+            "register", "visa", "mastercard", "change", "payment", "auth",
+        )
+        val metadataContains = listOf(
+            "subtotal", "sub-total", "sales tax", "grand total", "thank you",
+            "purchase date", "return by", "return before", "return deadline", "warranty",
+        )
         val itemTitle = lines.firstOrNull { line ->
-            !line.equals(detectedStore, ignoreCase = true) &&
-                !line.contains("total", ignoreCase = true) &&
-                !line.contains("subtotal", ignoreCase = true) &&
-                !line.contains("tax", ignoreCase = true) &&
-                !line.contains("receipt", ignoreCase = true) &&
-                !line.startsWith("http", ignoreCase = true) &&
+            val lower = line.lowercase(Locale.US)
+            (detectedStore.isBlank() || !lower.contains(detectedStore.lowercase(Locale.US))) &&
+                metadataPrefixes.none { lower.startsWith(it) } &&
+                metadataContains.none { lower.contains(it) } &&
+                !lower.startsWith("http") &&
+                !Regex("""^[$€£₫]?\s*[\d,.\s]+$""").matches(line) &&
                 line.count { it.isLetter() } >= 4 &&
-                line.length in 4..48
-        } ?: "${category.displayName} Purchase"
+                line.length in 4..56
+        }.orEmpty()
 
         var confidence = 0.25f
-        if (matchedRetailer != null || detectedStore != "Scanned Store") confidence += 0.25f
+        if (matchedRetailer != null || detectedStore.isNotBlank()) confidence += 0.25f
         if (totalAmount > 0.0) confidence += 0.25f
         if (detectedPurchaseDay != null) confidence += 0.2f
         if (qrPayload.isNotBlank()) confidence += 0.15f
-
-        val engineLabel = if (qrPayload.isNotBlank()) {
-            "On-Device QR + OCR Fast Path"
-        } else {
-            "On-Device OCR Fast Path"
-        }
 
         return LocalHeuristicExtraction(
             storeName = detectedStore,
@@ -206,19 +247,56 @@ object StorePolicyKnowledgeBase {
             warrantyDateVerified = warrantyVerified,
             serialNumber = serialNumber,
             confidenceScore = confidence.coerceAtMost(1f),
-            engineLabel = engineLabel,
+            hasQrPayload = qrPayload.isNotBlank(),
         )
     }
 
-    private fun parseLocalizedAmount(raw: String): Double? {
+    fun parseLocalizedAmount(raw: String): Double? {
         val trimmed = raw.trim()
+            .replace("$", "")
+            .replace("€", "")
+            .replace("£", "")
+            .replace("₫", "")
+            .replace(" ", "")
         if (trimmed.isEmpty()) return null
         val normalized = when {
-            trimmed.contains(',') && !trimmed.contains('.') && Regex("""^\d+,\d{2}$""").matches(trimmed) ->
+            // European decimal comma with optional dot thousands: 1.299,95 or 49,95
+            Regex("""^\d{1,3}(?:\.\d{3})*,\d{1,2}$""").matches(trimmed) ->
+                trimmed.replace(".", "").replace(',', '.')
+            Regex("""^\d+,\d{1,2}$""").matches(trimmed) ->
                 trimmed.replace(',', '.')
+            // Dot thousands only (e.g. VND 12.500.000)
+            Regex("""^\d{1,3}(?:\.\d{3})+$""").matches(trimmed) ->
+                trimmed.replace(".", "")
+            // Standard US/international thousands commas: 1,299.99 or 5,490,000
             else -> trimmed.replace(",", "")
         }
-        return normalized.toDoubleOrNull()
+        return normalized.toDoubleOrNull()?.takeIf { !it.isNaN() && it >= 0.0 }
+    }
+
+    private fun extractPurchaseEpochDay(text: String): Long? {
+        val today = VaultDate.todayEpochDay()
+        val excludeKeywords = listOf("return", "refund", "warranty", "expir", "valid until")
+        val preferKeywords = listOf("purchase", "bought", "date", "order", "invoice", "issued")
+        val lines = text.lines()
+        val preferredDates = mutableListOf<Long>()
+        val otherDates = mutableListOf<Long>()
+        for (line in lines) {
+            val lower = line.lowercase(Locale.US)
+            if (excludeKeywords.any { it in lower }) continue
+            val day = extractEpochDay(line) ?: continue
+            if (preferKeywords.any { it in lower }) {
+                preferredDates.add(day)
+            } else {
+                otherDates.add(day)
+            }
+        }
+        // Prefer dates on or before today (purchase dates are not in the future)
+        preferredDates.firstOrNull { it <= today }?.let { return it }
+        otherDates.firstOrNull { it <= today }?.let { return it }
+        preferredDates.firstOrNull()?.let { return it }
+        otherDates.firstOrNull()?.let { return it }
+        return extractEpochDay(text)?.takeIf { it <= today }
     }
 
     private fun extractEpochDay(text: String): Long? {

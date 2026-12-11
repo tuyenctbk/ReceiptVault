@@ -1,12 +1,15 @@
 package com.example.billing
 
 import android.app.Activity
+import android.content.Context
 import android.util.Log
 import androidx.activity.ComponentActivity
+import androidx.annotation.StringRes
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
+import com.example.R
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
@@ -104,6 +107,7 @@ class BillingManager(
     }
 
     private var activityRef: WeakReference<ComponentActivity> = WeakReference(null)
+    private var appContext: Context? = null
     private var billingClient: BillingClient? = null
     private var isConnected = false
     private var isConnecting = false
@@ -114,15 +118,25 @@ class BillingManager(
     private val _uiState = MutableStateFlow<PlayBillingUiState>(PlayBillingUiState.Idle)
     val uiState: StateFlow<PlayBillingUiState> = _uiState.asStateFlow()
 
+    private fun localized(@StringRes resId: Int, vararg args: Any): String {
+        val ctx = activityRef.get() ?: appContext ?: return ""
+        return try {
+            if (args.isEmpty()) ctx.getString(resId) else ctx.getString(resId, *args)
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
     /**
      * Initializes Google Play BillingClient using the provided active ComponentActivity context
      * and registers lifecycle observers so connections strictly follow the host Activity session.
      */
     fun initialize(activity: ComponentActivity) {
+        appContext = activity.applicationContext
         if (!isValidActivitySession(activity)) {
             _connectionState.value = BillingConnectionState.DISCONNECTED
             _uiState.value = PlayBillingUiState.Unavailable(
-                "Active Activity session required for Google Play Billing. PayPal & Ko-fi remain available."
+                localized(R.string.billing_session_required)
             )
             return
         }
@@ -163,7 +177,7 @@ class BillingManager(
         if (activity == null || !isValidActivitySession(activity)) {
             _connectionState.value = BillingConnectionState.DISCONNECTED
             _uiState.value = PlayBillingUiState.Unavailable(
-                "No active Activity session available for Google Play Billing. PayPal & Ko-fi remain available."
+                localized(R.string.billing_session_required)
             )
             return
         }
@@ -210,7 +224,7 @@ class BillingManager(
         if (isConnecting || isConnected) return
         if (!isForegroundActivitySession(activity)) {
             _uiState.value = PlayBillingUiState.Unavailable(
-                "Active screen session required for Google Play Billing. Use PayPal or Ko-fi above."
+                localized(R.string.billing_session_required)
             )
             return
         }
@@ -230,14 +244,15 @@ class BillingManager(
                     } else {
                         isConnected = false
                         _connectionState.value = BillingConnectionState.DISCONNECTED
+                        val detail = billingResult.debugMessage.ifBlank { billingResult.responseCode.toString() }
                         val fallbackReason = when (billingResult.responseCode) {
                             BillingClient.BillingResponseCode.BILLING_UNAVAILABLE ->
-                                "Google Play Billing is unavailable on this device/emulator. PayPal & Ko-fi above work everywhere."
+                                localized(R.string.billing_unavailable_device)
                             BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE,
                             BillingClient.BillingResponseCode.NETWORK_ERROR ->
-                                "Google Play Store is currently offline. PayPal & Ko-fi remain available."
+                                localized(R.string.billing_store_offline)
                             else ->
-                                "Google Play Billing not configured for this build (${billingResult.debugMessage.ifBlank { "code ${billingResult.responseCode}" }})."
+                                localized(R.string.billing_not_configured, detail)
                         }
                         _uiState.value = PlayBillingUiState.Unavailable(fallbackReason)
                     }
@@ -255,7 +270,7 @@ class BillingManager(
             isConnected = false
             _connectionState.value = BillingConnectionState.DISCONNECTED
             _uiState.value = PlayBillingUiState.Unavailable(
-                "Google Play Billing unavailable in this environment. Use PayPal or Ko-fi above."
+                localized(R.string.billing_unavailable_device)
             )
         }
     }
@@ -274,26 +289,31 @@ class BillingManager(
             .setProductList(productList)
             .build()
 
-        client.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
+        client.queryProductDetailsAsync(params) { billingResult, queryProductDetailsResult ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                val mapped = productDetailsList.map { details ->
+                val mapped = queryProductDetailsResult.productDetailsList.mapNotNull { details ->
+                    val price = details.oneTimePurchaseOfferDetails?.formattedPrice
+                        ?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
                     SupportTipProduct(
                         productId = details.productId,
                         title = details.name.ifBlank { details.title },
-                        formattedPrice = details.oneTimePurchaseOfferDetails?.formattedPrice ?: "$3.00",
+                        formattedPrice = price,
                         productDetails = details,
                     )
                 }
                 if (mapped.isEmpty()) {
                     _uiState.value = PlayBillingUiState.Unavailable(
-                        "Play Store tip items are not published in this test build yet. Use PayPal or Ko-fi above."
+                        localized(R.string.billing_products_unpublished)
                     )
                 } else {
                     _uiState.value = PlayBillingUiState.Ready(mapped)
                 }
             } else {
+                val detail = billingResult.debugMessage.ifBlank {
+                    localized(R.string.billing_offline_short)
+                }
                 _uiState.value = PlayBillingUiState.Unavailable(
-                    "Unable to load Play Store tip tiers (${billingResult.debugMessage.ifBlank { "offline" }})."
+                    localized(R.string.billing_load_tiers_failed, detail)
                 )
             }
         }
@@ -315,7 +335,7 @@ class BillingManager(
     fun launchTipPurchase(hostActivity: ComponentActivity?, product: SupportTipProduct) {
         val activeActivity = hostActivity ?: activityRef.get()
         if (activeActivity == null || !isForegroundActivitySession(activeActivity)) {
-            onStatusFeedback("Google Play Billing requires an active foreground Activity session.")
+            onStatusFeedback(localized(R.string.billing_session_required))
             return
         }
 
@@ -326,7 +346,7 @@ class BillingManager(
 
         val client = billingClient
         if (client == null || !client.isReady) {
-            onStatusFeedback("Reconnecting to Google Play Billing...")
+            onStatusFeedback(localized(R.string.billing_reconnecting))
             startConnection(activeActivity)
             return
         }
@@ -341,20 +361,19 @@ class BillingManager(
         // Launch strictly on the live Activity's UI thread while verifying a RESUMED Activity session
         activeActivity.runOnUiThread {
             if (!isResumedActivitySession(activeActivity)) {
-                onStatusFeedback("Please keep the app in the foreground to complete Google Play Billing.")
+                onStatusFeedback(localized(R.string.billing_keep_foreground))
                 return@runOnUiThread
             }
             val result = runCatching {
                 client.launchBillingFlow(activeActivity, flowParams)
             }.getOrElse { err ->
                 Log.w(TAG, "launchBillingFlow failed safely", err)
-                onStatusFeedback("Google Play Billing requires an active Activity session. Try PayPal or Ko-fi above.")
+                onStatusFeedback(localized(R.string.billing_session_required))
                 return@runOnUiThread
             }
             if (result.responseCode != BillingClient.BillingResponseCode.OK) {
-                onStatusFeedback(
-                    "Could not launch Play Billing (${result.debugMessage.ifBlank { "code ${result.responseCode}" }})."
-                )
+                val detail = result.debugMessage.ifBlank { result.responseCode.toString() }
+                onStatusFeedback(localized(R.string.billing_launch_failed, detail))
             }
         }
     }
@@ -368,10 +387,12 @@ class BillingManager(
                 purchases.orEmpty().forEach(::handlePurchase)
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> {
-                onStatusFeedback("Google Play checkout cancelled")
+                onStatusFeedback(localized(R.string.billing_checkout_cancelled))
             }
             else -> {
-                val msg = billingResult.debugMessage.ifBlank { "Billing error ${billingResult.responseCode}" }
+                val msg = billingResult.debugMessage.ifBlank {
+                    localized(R.string.billing_generic_error, billingResult.responseCode.toString())
+                }
                 _uiState.value = PlayBillingUiState.Error(msg)
                 onStatusFeedback(msg)
             }
@@ -381,13 +402,15 @@ class BillingManager(
     private fun handlePurchase(purchase: Purchase) {
         if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) {
             if (purchase.purchaseState == Purchase.PurchaseState.PENDING) {
-                onStatusFeedback("Purchase pending confirmation in Google Play")
+                onStatusFeedback(localized(R.string.billing_purchase_pending))
             }
             return
         }
 
         val client = billingClient ?: return
+        @Suppress("DEPRECATION")
         val productId = purchase.products.firstOrNull().orEmpty()
+        val playLabel = localized(R.string.brand_google_play)
 
         val consumeParams = ConsumeParams.newBuilder()
             .setPurchaseToken(purchase.purchaseToken)
@@ -395,7 +418,7 @@ class BillingManager(
         client.consumeAsync(consumeParams) { consumeResult, _ ->
             if (consumeResult.responseCode == BillingClient.BillingResponseCode.OK) {
                 _uiState.value = PlayBillingUiState.PurchaseSuccess(productId)
-                onPurchaseVerified("Google Play")
+                onPurchaseVerified(playLabel)
             } else if (!purchase.isAcknowledged) {
                 val ackParams = AcknowledgePurchaseParams.newBuilder()
                     .setPurchaseToken(purchase.purchaseToken)
@@ -403,7 +426,7 @@ class BillingManager(
                 client.acknowledgePurchase(ackParams) { ackResult ->
                     if (ackResult.responseCode == BillingClient.BillingResponseCode.OK) {
                         _uiState.value = PlayBillingUiState.PurchaseSuccess(productId)
-                        onPurchaseVerified("Google Play")
+                        onPurchaseVerified(playLabel)
                     }
                 }
             }
@@ -413,8 +436,10 @@ class BillingManager(
     private fun detachCurrentActivity() {
         activityRef.get()?.lifecycle?.removeObserver(this)
         activityRef.clear()
-        runCatching {
+        try {
             billingClient?.endConnection()
+        } catch (_: Exception) {
+            // Ignore disconnect exceptions during Activity teardown
         }
         billingClient = null
         isConnected = false

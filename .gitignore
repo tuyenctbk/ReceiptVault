@@ -1,18 +1,71 @@
+# Built application files
+*.apk
+*.aar
+*.ap_
+*.aab
+
+# Files for the ART/Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated & build directories
+bin/
+gen/
+out/
+release/
+build/
+/build
+**/build/
+
+# Gradle & Kotlin caches
+.gradle/
+.kotlin/
+.gradle-build-cache/
+
+# Local configuration & secrets
+local.properties
+keystore.properties
+.env
+.env.local
+.env.*.local
+
+# Keystores & signing certificates
+*.jks
+*.keystore
+*.p12
+*.pem
+
+# Firebase & tooling logs
+firebase-debug.log
+firebase-debug.*.log
+.firebase/
+
+# Android Studio / IntelliJ IDEA
 *.iml
-.gradle
-.kotlin
-/local.properties
+.idea/
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
-.DS_Store
-/build
+.navigation/
 /captures
+captures/
+
+# External native build
 .externalNativeBuild
 .cxx
-local.properties
-.env
-debug.keystore
+
+# Profiling, dumps & logs
+*.hprof
+*.log
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

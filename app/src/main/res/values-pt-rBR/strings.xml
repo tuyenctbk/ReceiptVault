@@ -267,4 +267,43 @@
     <string name="notif_return_body">%1$s (%2$s) — Toque para ver.</string>
     <string name="calendar_return_title">Prazo de troca: %1$s (%2$s)</string>
     <string name="calendar_warranty_title">Fim da garantia: %1$s (%2$s)</string>
+
+    <!-- Engines, Policies, Billing & Localized Claim Fallback -->
+    <string name="status_extraction_ai">Extraído por IA</string>
+    <string name="status_extraction_local">Extração local rápida</string>
+    <string name="status_extraction_queued">Salvo localmente • IA na fila</string>
+    <string name="status_extraction_manual">Entrada manual</string>
+    <string name="engine_ocr_fast">OCR no dispositivo</string>
+    <string name="engine_ocr_qr_fast">QR + OCR local</string>
+    <string name="engine_ocr_fallback">OCR no dispositivo</string>
+    <string name="engine_ocr_ai_queued">Rascunho local • IA na fila</string>
+    <string name="engine_shared_text_fast">Texto compartilhado</string>
+    <string name="engine_shared_text_queued">Texto compartilhado • IA na fila</string>
+    <string name="engine_ocr_max_retries">OCR local (Offline)</string>
+    <string name="engine_ai_primary">Gemini IA</string>
+    <string name="engine_ai_fallback">Gemini IA (Rápido)</string>
+    <string name="default_category_purchase">Compra de %1$s</string>
+    <string name="policy_estimated_rule">Regra estimada de %1$s (%2$dd devolução)</string>
+    <string name="policy_return_warranty_summary">%1$dd para devolução • %2$dm garantia</string>
+    <string name="policy_return_only_summary">%1$dd para devolução</string>
+    <string name="ai_error_empty">Resposta vazia da IA</string>
+    <string name="ai_error_timeout">Tempo limite da IA atingido — na fila em segundo plano</string>
+    <string name="ai_error_quota">Cota de IA temporariamente esgotada</string>
+    <string name="ai_error_unavailable">Extração por IA indisponível</string>
+    <string name="ai_error_simulated_quota">Limite de cota simulado — na fila offline</string>
+    <string name="billing_session_required">O Google Play Billing requer uma tela ativa. PayPal e Ko-fi continuam disponíveis.</string>
+    <string name="billing_unavailable_device">O Google Play Billing não está disponível neste dispositivo. PayPal e Ko-fi continuam disponíveis.</string>
+    <string name="billing_store_offline">A Google Play Store está offline. PayPal e Ko-fi continuam disponíveis.</string>
+    <string name="billing_not_configured">Google Play Billing indisponível nesta versão (%1$s).</string>
+    <string name="billing_products_unpublished">Opções de apoio na Play Store ainda não estão disponíveis. PayPal e Ko-fi continuam disponíveis.</string>
+    <string name="billing_load_tiers_failed">Não foi possível carregar os valores da Play Store (%1$s).</string>
+    <string name="billing_reconnecting">Reconectando ao Google Play Billing…</string>
+    <string name="billing_keep_foreground">Mantenha o app em primeiro plano para concluir o Google Play Billing.</string>
+    <string name="billing_launch_failed">Não foi possível iniciar o Play Billing (%1$s).</string>
+    <string name="billing_checkout_cancelled">Pagamento no Google Play cancelado</string>
+    <string name="billing_generic_error">Erro de cobrança (%1$s)</string>
+    <string name="billing_purchase_pending">Compra aguardando confirmação no Google Play</string>
+    <string name="billing_offline_short">offline</string>
+    <string name="claim_fallback_serial_line">\n• Série / IMEI: %1$s</string>
+    <string name="claim_fallback_draft">Assunto: Solicitação de suporte de garantia — %1$s (%2$s)\n\nOlá suporte da %2$s,\n\nEscrevo para solicitar assistência de garantia para a seguinte compra:\n• Item: %1$s\n• Data da compra: %3$s\n• Total pago: %4$s%5$s\n\nDescrição do problema:\n%6$s\n\nTenho o comprovante de compra pronto para anexar. Por favor, informem os próximos passos para reparo, troca ou reembolso.\n\nObrigado,\n[Seu nome]</string>
 </resources>

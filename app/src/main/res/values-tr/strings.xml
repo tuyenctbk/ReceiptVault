@@ -277,4 +277,43 @@
     <string name="notif_return_body">%1$s (%2$s) — Kanıtı görmek için dokunun.</string>
     <string name="calendar_return_title">İade son günü: %1$s (%2$s)</string>
     <string name="calendar_warranty_title">Garanti bitişi: %1$s (%2$s)</string>
+
+    <!-- Engines, Policies, Billing & Localized Claim Fallback -->
+    <string name="status_extraction_ai">YZ ile Çıkarıldı</string>
+    <string name="status_extraction_local">Cihazda Hızlı Çıkarma</string>
+    <string name="status_extraction_queued">Yerel kaydedildi • YZ sırada</string>
+    <string name="status_extraction_manual">Manuel Giriş</string>
+    <string name="engine_ocr_fast">Cihazda OCR</string>
+    <string name="engine_ocr_qr_fast">Cihazda QR + OCR</string>
+    <string name="engine_ocr_fallback">Cihazda OCR</string>
+    <string name="engine_ocr_ai_queued">Yerel Taslak • YZ Sırada</string>
+    <string name="engine_shared_text_fast">Paylaşılan Metin</string>
+    <string name="engine_shared_text_queued">Paylaşılan Metin • YZ Sırada</string>
+    <string name="engine_ocr_max_retries">Cihazda OCR (Çevrimdışı)</string>
+    <string name="engine_ai_primary">Gemini YZ</string>
+    <string name="engine_ai_fallback">Gemini YZ (Hızlı)</string>
+    <string name="default_category_purchase">%1$s Alışverişi</string>
+    <string name="policy_estimated_rule">Tahmini %1$s kuralı (%2$dg iade)</string>
+    <string name="policy_return_warranty_summary">%1$dg iade süresi • %2$da garanti</string>
+    <string name="policy_return_only_summary">%1$dg iade süresi</string>
+    <string name="ai_error_empty">Boş YZ yanıtı</string>
+    <string name="ai_error_timeout">YZ zaman aşımına uğradı — arka planda sıraya alındı</string>
+    <string name="ai_error_quota">YZ kotası geçici olarak doldu</string>
+    <string name="ai_error_unavailable">YZ çıkarımı kullanılamıyor</string>
+    <string name="ai_error_simulated_quota">Simüle edilen kota sınırı — çevrimdışı sıraya alındı</string>
+    <string name="billing_session_required">Google Play Faturalandırma aktif ekran gerektirir. PayPal ve Ko-fi kullanılabilir.</string>
+    <string name="billing_unavailable_device">Google Play Faturalandırma bu cihazda kullanılamıyor. PayPal ve Ko-fi kullanılabilir.</string>
+    <string name="billing_store_offline">Google Play Store şu anda çevrimdışı. PayPal ve Ko-fi kullanılabilir.</string>
+    <string name="billing_not_configured">Google Play Faturalandırma bu derlemede kullanılamıyor (%1$s).</string>
+    <string name="billing_products_unpublished">Play Store destek seçenekleri henüz yayınlanmadı. PayPal ve Ko-fi kullanılabilir.</string>
+    <string name="billing_load_tiers_failed">Play Store destek seçenekleri yüklenemedi (%1$s).</string>
+    <string name="billing_reconnecting">Google Play Faturalandırma\'ya yeniden bağlanılıyor…</string>
+    <string name="billing_keep_foreground">Google Play ödemesini tamamlamak için uygulamayı ön planda tutun.</string>
+    <string name="billing_launch_failed">Play Faturalandırma başlatılamadı (%1$s).</string>
+    <string name="billing_checkout_cancelled">Google Play ödemesi iptal edildi</string>
+    <string name="billing_generic_error">Faturalandırma hatası (%1$s)</string>
+    <string name="billing_purchase_pending">Satın alma Google Play onayı bekliyor</string>
+    <string name="billing_offline_short">çevrimdışı</string>
+    <string name="claim_fallback_serial_line">\n• Seri No / IMEI: %1$s</string>
+    <string name="claim_fallback_draft">Konu: Garanti Destek Talebi — %1$s (%2$s)\n\nMerhaba %2$s Müşteri Hizmetleri,\n\nAşağıdaki alışverişim için garanti desteği talep ediyorum:\n• Ürün: %1$s\n• Satın Alma Tarihi: %3$s\n• Ödenen Tutar: %4$s%5$s\n\nSorun Açıklaması:\n%6$s\n\nSatın alma belgem eklemeye hazırdır. Garanti kapsamında onarım, değişim veya iade için sonraki adımları paylaşmanızı rica ederim.\n\nTeşekkürler,\n[Adınız]</string>
 </resources>

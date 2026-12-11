@@ -3,7 +3,10 @@ package com.example.ai
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.net.Uri
+import com.example.R
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -70,7 +73,7 @@ class OnDeviceOcrEngine(private val context: Context) {
             }
             if (copied == null || !targetFile.exists() || targetFile.length() == 0L) {
                 targetFile.delete()
-                throw IllegalStateException("Unable to read selected image file.")
+                throw IllegalStateException(context.getString(R.string.error_read_image))
             }
         }
         Uri.fromFile(targetFile).toString()
@@ -78,7 +81,7 @@ class OnDeviceOcrEngine(private val context: Context) {
 
     fun deleteLocalImageIfOwned(uriString: String) {
         if (uriString.isBlank()) return
-        runCatching {
+        try {
             val uri = Uri.parse(uriString)
             if (uri.scheme == "file" && uri.path != null) {
                 val file = File(uri.path!!)
@@ -87,6 +90,8 @@ class OnDeviceOcrEngine(private val context: Context) {
                     file.delete()
                 }
             }
+        } catch (_: Exception) {
+            // Ignore cleanup errors for missing or external files
         }
     }
 
@@ -112,30 +117,76 @@ class OnDeviceOcrEngine(private val context: Context) {
         val tokens = mutableListOf<OcrTokenChip>()
         val rawTextBuilder = StringBuilder()
 
+        // Collect all ML Kit lines with bounding boxes so multi-column thermal receipts
+        // (e.g. "Total:" on left, "$349.99" on right) are merged back into logical visual rows.
+        data class RawOcrLine(
+            val text: String,
+            val left: Int,
+            val top: Int,
+            val right: Int,
+            val bottom: Int,
+        ) {
+            val centerY: Float get() = (top + bottom) / 2f
+            val height: Float get() = (bottom - top).coerceAtLeast(1).toFloat()
+        }
+
+        val allLines = mutableListOf<RawOcrLine>()
         textResult?.textBlocks?.forEach { block ->
             block.lines.forEach { line ->
                 val lineText = line.text.trim()
-                if (lineText.isNotEmpty()) {
-                    rawTextBuilder.appendLine(lineText)
-                }
                 val box = line.boundingBox
-                if (box != null && lineText.isNotEmpty()) {
-                    val kind = classifyToken(lineText)
-                    if (kind != TokenKind.TEXT || tokens.size < 24) {
-                        tokens.add(
-                            OcrTokenChip(
-                                text = lineText.take(44),
-                                leftNorm = (box.left.toFloat() / width).coerceIn(0f, 1f),
-                                topNorm = (box.top.toFloat() / height).coerceIn(0f, 1f),
-                                rightNorm = (box.right.toFloat() / width).coerceIn(0f, 1f),
-                                bottomNorm = (box.bottom.toFloat() / height).coerceIn(0f, 1f),
-                                kind = kind,
-                            )
-                        )
-                    }
+                if (lineText.isNotEmpty() && box != null) {
+                    allLines.add(RawOcrLine(lineText, box.left, box.top, box.right, box.bottom))
+                } else if (lineText.isNotEmpty()) {
+                    allLines.add(RawOcrLine(lineText, 0, allLines.size * 30, width, allLines.size * 30 + 24))
                 }
             }
         }
+
+        allLines.sortWith(compareBy<RawOcrLine> { it.top }.thenBy { it.left })
+        val mergedRows = mutableListOf<MutableList<RawOcrLine>>()
+        for (item in allLines) {
+            val targetRow = mergedRows.firstOrNull { row ->
+                val ref = row.first()
+                val tolerance = maxOf(ref.height, item.height) * 0.65f
+                kotlin.math.abs(ref.centerY - item.centerY) <= tolerance
+            }
+            if (targetRow != null) {
+                targetRow.add(item)
+            } else {
+                mergedRows.add(mutableListOf(item))
+            }
+        }
+
+        val prioritizedTokens = mutableListOf<OcrTokenChip>()
+        val regularTokens = mutableListOf<OcrTokenChip>()
+        for (row in mergedRows) {
+            row.sortBy { it.left }
+            val mergedText = row.joinToString("  ") { it.text }.trim()
+            if (mergedText.isNotEmpty()) {
+                rawTextBuilder.appendLine(mergedText)
+                val rowLeft = row.minOf { it.left }
+                val rowTop = row.minOf { it.top }
+                val rowRight = row.maxOf { it.right }
+                val rowBottom = row.maxOf { it.bottom }
+                val kind = classifyToken(mergedText)
+                val chip = OcrTokenChip(
+                    text = mergedText.take(44),
+                    leftNorm = (rowLeft.toFloat() / width).coerceIn(0f, 1f),
+                    topNorm = (rowTop.toFloat() / height).coerceIn(0f, 1f),
+                    rightNorm = (rowRight.toFloat() / width).coerceIn(0f, 1f),
+                    bottomNorm = (rowBottom.toFloat() / height).coerceIn(0f, 1f),
+                    kind = kind,
+                )
+                if (kind != TokenKind.TEXT) {
+                    prioritizedTokens.add(chip)
+                } else if (regularTokens.size < 16) {
+                    regularTokens.add(chip)
+                }
+            }
+        }
+        tokens.addAll(prioritizedTokens)
+        tokens.addAll(regularTokens)
 
         bitmap?.recycle()
         val serialized = serializeTokens(tokens)
@@ -180,17 +231,60 @@ class OnDeviceOcrEngine(private val context: Context) {
                 }
             }
             val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-            if (uri.scheme == "file" && uri.path != null) {
+            val decoded = if (uri.scheme == "file" && uri.path != null) {
                 BitmapFactory.decodeFile(uri.path, decodeOpts)
             } else {
                 context.contentResolver.openInputStream(uri)?.use { stream ->
                     BitmapFactory.decodeStream(stream, null, decodeOpts)
                 }
-            }
+            } ?: return null
+            applyExifOrientation(uri, decoded)
         } catch (_: OutOfMemoryError) {
             null
         } catch (_: Exception) {
             null
+        }
+    }
+
+    private fun applyExifOrientation(uri: Uri, bitmap: Bitmap): Bitmap {
+        val orientation = try {
+            val exif = if (uri.scheme == "file" && uri.path != null) {
+                ExifInterface(uri.path!!)
+            } else {
+                context.contentResolver.openInputStream(uri)?.use { stream ->
+                    ExifInterface(stream)
+                }
+            }
+            exif?.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+                ?: ExifInterface.ORIENTATION_NORMAL
+        } catch (_: Exception) {
+            ExifInterface.ORIENTATION_NORMAL
+        }
+
+        val matrix = Matrix()
+        when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+            ExifInterface.ORIENTATION_TRANSPOSE -> {
+                matrix.postRotate(90f)
+                matrix.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_TRANSVERSE -> {
+                matrix.postRotate(270f)
+                matrix.postScale(-1f, 1f)
+            }
+            else -> return bitmap
+        }
+
+        return try {
+            val rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+            if (rotated !== bitmap) bitmap.recycle()
+            rotated
+        } catch (_: OutOfMemoryError) {
+            bitmap
         }
     }
 

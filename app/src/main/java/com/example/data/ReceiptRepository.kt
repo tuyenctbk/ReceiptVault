@@ -3,6 +3,7 @@ package com.example.data
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
+import com.example.BuildConfig
 import com.example.R
 import com.example.ai.AiExtractionOutcome
 import com.example.ai.GeminiReceiptExtractor
@@ -27,13 +28,15 @@ class ReceiptRepository(private val context: Context) {
     private val dao = db.receiptDao()
     private val prefs = VaultPreferences(context)
     private val ocrEngine = OnDeviceOcrEngine(context)
-    private val aiExtractor = GeminiReceiptExtractor()
+    private val aiExtractor = GeminiReceiptExtractor(context)
 
     val allReceipts: Flow<List<ReceiptEntity>> = dao.observeAllReceipts()
     val settingsFlow: Flow<VaultSettingsState> = prefs.settingsFlow
     val donationStateFlow: Flow<DonationEngagementState> = prefs.donationStateFlow
 
     fun observeReceipt(id: String): Flow<ReceiptEntity?> = dao.observeReceiptById(id)
+
+    suspend fun getSettingsSnapshot(): VaultSettingsState = prefs.getSettingsSnapshot()
 
     suspend fun recordAppLaunch() = prefs.recordAppLaunch()
 
@@ -76,6 +79,14 @@ class ReceiptRepository(private val context: Context) {
             qrPayload = scanResult.qrPayload,
             defaultCurrency = settings.defaultCurrency,
         )
+        val localStore = local.storeName.ifBlank { context.getString(R.string.default_store_name) }
+        val localItem = local.itemTitle.ifBlank {
+            context.getString(R.string.default_category_purchase, context.getString(local.category.labelRes))
+        }
+        val localEngine = context.getString(
+            if (local.hasQrPayload) R.string.engine_ocr_qr_fast else R.string.engine_ocr_fast
+        )
+        val localPolicyNote = formatPolicySummary(localStore, local.category)
 
         val shouldSkipCloudForEco = settings.ecoModeOnDeviceFirst &&
             !forceCloudAi &&
@@ -84,8 +95,8 @@ class ReceiptRepository(private val context: Context) {
 
         if (shouldSkipCloudForEco) {
             val entity = ReceiptEntity(
-                storeName = local.storeName,
-                itemTitle = local.itemTitle,
+                storeName = localStore,
+                itemTitle = localItem,
                 category = local.category.name,
                 totalAmount = local.totalAmount,
                 currency = local.currency,
@@ -95,16 +106,14 @@ class ReceiptRepository(private val context: Context) {
                 warrantyEndEpochDay = local.warrantyEndEpochDay,
                 warrantyDateVerified = local.warrantyDateVerified,
                 serialNumber = local.serialNumber,
-                notes = StorePolicyKnowledgeBase.lookupPolicy(local.storeName, local.category).policyNote,
+                notes = localPolicyNote,
                 imageUri = persistedUri,
                 rawOcrText = scanResult.rawText,
                 ocrTokensJson = scanResult.tokensJson,
                 qrPayload = scanResult.qrPayload,
                 extractionStatus = ExtractionStatus.LOCAL_FAST_PATH.name,
-                extractionEngineUsed = local.engineLabel,
+                extractionEngineUsed = localEngine,
             )
-            dao.upsertReceipt(entity)
-            ReceiptWorkScheduler.runImmediateDeadlineCheck(context)
             return ScanIngestionSummary(
                 receipt = entity,
                 usedCloudAi = false,
@@ -118,7 +127,7 @@ class ReceiptRepository(private val context: Context) {
             ocrText = scanResult.rawText,
             qrPayload = scanResult.qrPayload,
             bitmap = bitmap,
-            simulateQuotaExceeded = settings.simulateQuotaExceeded,
+            simulateQuotaExceeded = BuildConfig.DEBUG && settings.simulateQuotaExceeded,
         )
         bitmap?.recycle()
 
@@ -156,8 +165,6 @@ class ReceiptRepository(private val context: Context) {
                     extractionStatus = ExtractionStatus.AI_VERIFIED.name,
                     extractionEngineUsed = res.modelUsed,
                 )
-                dao.upsertReceipt(entity)
-                ReceiptWorkScheduler.runImmediateDeadlineCheck(context)
                 ScanIngestionSummary(
                     receipt = entity,
                     usedCloudAi = true,
@@ -167,8 +174,8 @@ class ReceiptRepository(private val context: Context) {
             }
             is AiExtractionOutcome.QuotaOrTransientExhausted -> {
                 val entity = ReceiptEntity(
-                    storeName = local.storeName,
-                    itemTitle = local.itemTitle,
+                    storeName = localStore,
+                    itemTitle = localItem,
                     category = local.category.name,
                     totalAmount = local.totalAmount,
                     currency = local.currency,
@@ -178,16 +185,14 @@ class ReceiptRepository(private val context: Context) {
                     warrantyEndEpochDay = local.warrantyEndEpochDay,
                     warrantyDateVerified = local.warrantyDateVerified,
                     serialNumber = local.serialNumber,
-                    notes = StorePolicyKnowledgeBase.lookupPolicy(local.storeName, local.category).policyNote,
+                    notes = localPolicyNote,
                     imageUri = persistedUri,
                     rawOcrText = scanResult.rawText,
                     ocrTokensJson = scanResult.tokensJson,
                     qrPayload = scanResult.qrPayload,
                     extractionStatus = ExtractionStatus.QUEUED_FOR_AI.name,
-                    extractionEngineUsed = "On-Device Draft • AI Queued",
+                    extractionEngineUsed = context.getString(R.string.engine_ocr_ai_queued),
                 )
-                dao.upsertReceipt(entity)
-                ReceiptWorkScheduler.enqueueAiPolish(context)
                 ScanIngestionSummary(
                     receipt = entity,
                     usedCloudAi = false,
@@ -197,8 +202,8 @@ class ReceiptRepository(private val context: Context) {
             }
             is AiExtractionOutcome.FatalError -> {
                 val entity = ReceiptEntity(
-                    storeName = local.storeName,
-                    itemTitle = local.itemTitle,
+                    storeName = localStore,
+                    itemTitle = localItem,
                     category = local.category.name,
                     totalAmount = local.totalAmount,
                     currency = local.currency,
@@ -208,15 +213,14 @@ class ReceiptRepository(private val context: Context) {
                     warrantyEndEpochDay = local.warrantyEndEpochDay,
                     warrantyDateVerified = local.warrantyDateVerified,
                     serialNumber = local.serialNumber,
-                    notes = StorePolicyKnowledgeBase.lookupPolicy(local.storeName, local.category).policyNote,
+                    notes = localPolicyNote,
                     imageUri = persistedUri,
                     rawOcrText = scanResult.rawText,
                     ocrTokensJson = scanResult.tokensJson,
                     qrPayload = scanResult.qrPayload,
                     extractionStatus = ExtractionStatus.LOCAL_FAST_PATH.name,
-                    extractionEngineUsed = "On-Device OCR Fallback",
+                    extractionEngineUsed = context.getString(R.string.engine_ocr_fallback),
                 )
-                dao.upsertReceipt(entity)
                 ScanIngestionSummary(
                     receipt = entity,
                     usedCloudAi = false,
@@ -234,11 +238,17 @@ class ReceiptRepository(private val context: Context) {
             qrPayload = "",
             defaultCurrency = settings.defaultCurrency,
         )
+        val localStore = local.storeName.ifBlank { context.getString(R.string.default_store_name) }
+        val localItem = local.itemTitle.ifBlank {
+            context.getString(R.string.default_category_purchase, context.getString(local.category.labelRes))
+        }
+        val localPolicyNote = formatPolicySummary(localStore, local.category)
+
         val outcome = aiExtractor.extractStructured(
             ocrText = sharedText,
             qrPayload = "",
             bitmap = null,
-            simulateQuotaExceeded = settings.simulateQuotaExceeded,
+            simulateQuotaExceeded = BuildConfig.DEBUG && settings.simulateQuotaExceeded,
         )
         val entity = when (outcome) {
             is AiExtractionOutcome.Success -> {
@@ -266,10 +276,9 @@ class ReceiptRepository(private val context: Context) {
                 )
             }
             is AiExtractionOutcome.QuotaOrTransientExhausted -> {
-                ReceiptWorkScheduler.enqueueAiPolish(context)
                 ReceiptEntity(
-                    storeName = local.storeName,
-                    itemTitle = local.itemTitle,
+                    storeName = localStore,
+                    itemTitle = localItem,
                     category = local.category.name,
                     totalAmount = local.totalAmount,
                     currency = local.currency,
@@ -279,15 +288,16 @@ class ReceiptRepository(private val context: Context) {
                     warrantyEndEpochDay = local.warrantyEndEpochDay,
                     warrantyDateVerified = local.warrantyDateVerified,
                     serialNumber = local.serialNumber,
+                    notes = localPolicyNote,
                     rawOcrText = sharedText,
                     extractionStatus = ExtractionStatus.QUEUED_FOR_AI.name,
-                    extractionEngineUsed = "Shared Text • AI Queued",
+                    extractionEngineUsed = context.getString(R.string.engine_shared_text_queued),
                 )
             }
             is AiExtractionOutcome.FatalError -> {
                 ReceiptEntity(
-                    storeName = local.storeName,
-                    itemTitle = local.itemTitle,
+                    storeName = localStore,
+                    itemTitle = localItem,
                     category = local.category.name,
                     totalAmount = local.totalAmount,
                     currency = local.currency,
@@ -297,27 +307,30 @@ class ReceiptRepository(private val context: Context) {
                     warrantyEndEpochDay = local.warrantyEndEpochDay,
                     warrantyDateVerified = local.warrantyDateVerified,
                     serialNumber = local.serialNumber,
+                    notes = localPolicyNote,
                     rawOcrText = sharedText,
                     extractionStatus = ExtractionStatus.LOCAL_FAST_PATH.name,
-                    extractionEngineUsed = "Shared Text Fast Path",
+                    extractionEngineUsed = context.getString(R.string.engine_shared_text_fast),
                 )
             }
         }
-        dao.upsertReceipt(entity)
         return ScanIngestionSummary(
             receipt = entity,
             usedCloudAi = outcome is AiExtractionOutcome.Success,
             queuedDueToQuota = outcome is AiExtractionOutcome.QuotaOrTransientExhausted,
-            statusBanner = if (outcome is AiExtractionOutcome.Success) {
-                context.getString(R.string.banner_ai_done)
-            } else {
-                context.getString(R.string.banner_text_imported)
+            statusBanner = when (outcome) {
+                is AiExtractionOutcome.Success -> context.getString(R.string.banner_ai_done)
+                is AiExtractionOutcome.QuotaOrTransientExhausted -> context.getString(R.string.banner_ai_queued)
+                is AiExtractionOutcome.FatalError -> context.getString(R.string.banner_text_imported)
             },
         )
     }
 
     suspend fun saveReceipt(receipt: ReceiptEntity, countAsSuccessOp: Boolean = true): DonationEngagementState {
         dao.upsertReceipt(receipt.copy(updatedAtMillis = System.currentTimeMillis()))
+        if (receipt.parsedExtractionStatus == ExtractionStatus.QUEUED_FOR_AI && !receipt.archived) {
+            ReceiptWorkScheduler.enqueueAiPolish(context)
+        }
         ReceiptWorkScheduler.runImmediateDeadlineCheck(context)
         return if (countAsSuccessOp) {
             prefs.incrementSuccessfulOperations()
@@ -360,7 +373,23 @@ class ReceiptRepository(private val context: Context) {
 
     suspend fun draftWarrantyClaim(receipt: ReceiptEntity, issue: String): Result<String> {
         val settings = prefs.getSettingsSnapshot()
-        return aiExtractor.draftWarrantyClaimEmail(receipt, issue, settings.simulateQuotaExceeded)
+        return aiExtractor.draftWarrantyClaimEmail(
+            receipt = receipt,
+            issueDescription = issue,
+            simulateQuotaExceeded = BuildConfig.DEBUG && settings.simulateQuotaExceeded,
+        )
+    }
+
+    private fun formatPolicySummary(storeName: String, category: ReceiptCategory): String {
+        val policy = StorePolicyKnowledgeBase.lookupPolicy(storeName, category)
+        return when {
+            policy.isKnownRetailer && policy.returnDays > 0 && policy.warrantyMonths > 0 ->
+                context.getString(R.string.policy_return_warranty_summary, policy.returnDays, policy.warrantyMonths)
+            policy.isKnownRetailer && policy.returnDays > 0 ->
+                context.getString(R.string.policy_return_only_summary, policy.returnDays)
+            else ->
+                context.getString(R.string.policy_estimated_rule, context.getString(category.labelRes), policy.returnDays)
+        }
     }
 
     suspend fun recordSuccessfulOperation(): DonationEngagementState =
@@ -382,7 +411,7 @@ class ReceiptRepository(private val context: Context) {
                     csv(r.id),
                     csv(r.storeName),
                     csv(r.itemTitle),
-                    csv(r.parsedCategory.displayName),
+                    csv(context.getString(r.parsedCategory.labelRes)),
                     String.format(Locale.US, "%.2f", r.totalAmount),
                     csv(r.currency),
                     csv(pDate),
@@ -391,7 +420,7 @@ class ReceiptRepository(private val context: Context) {
                     csv(wDate),
                     r.warrantyDateVerified.toString(),
                     csv(r.serialNumber),
-                    csv(r.parsedExtractionStatus.label),
+                    csv(context.getString(r.parsedExtractionStatus.labelRes)),
                     r.archived.toString(),
                 ).joinToString(",")
             )
