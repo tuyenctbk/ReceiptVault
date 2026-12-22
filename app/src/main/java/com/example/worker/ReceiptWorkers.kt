@@ -186,26 +186,28 @@ class AiPolishWorker(
 
             when (outcome) {
                 is AiExtractionOutcome.Success -> {
+                    val latest = dao.getReceiptById(receipt.id) ?: continue
+                    if (latest.archived) continue
                     val res = outcome.result
                     val purchaseDay = VaultDate.parseIsoToEpochDay(res.purchaseDateIso)
-                        ?: receipt.purchaseDateEpochDay
+                        ?: latest.purchaseDateEpochDay
 
-                    val returnDay = if (receipt.returnDateVerified && receipt.returnDeadlineEpochDay != null) {
-                        receipt.returnDeadlineEpochDay
+                    val returnDay = if (latest.returnDateVerified && latest.returnDeadlineEpochDay != null) {
+                        latest.returnDeadlineEpochDay
                     } else {
                         res.returnDaysFromPurchase?.let { VaultDate.plusDays(purchaseDay, it) }
-                            ?: receipt.returnDeadlineEpochDay
+                            ?: latest.returnDeadlineEpochDay
                     }
 
-                    val warrantyDay = if (receipt.warrantyDateVerified && receipt.warrantyEndEpochDay != null) {
-                        receipt.warrantyEndEpochDay
+                    val warrantyDay = if (latest.warrantyDateVerified && latest.warrantyEndEpochDay != null) {
+                        latest.warrantyEndEpochDay
                     } else {
                         res.warrantyMonthsFromPurchase?.takeIf { it > 0 }?.let { VaultDate.plusMonths(purchaseDay, it) }
-                            ?: receipt.warrantyEndEpochDay
+                            ?: latest.warrantyEndEpochDay
                     }
 
-                    val mergedAmount = if (receipt.totalAmount > 0.0) {
-                        receipt.totalAmount
+                    val mergedAmount = if (latest.totalAmount > 0.0) {
+                        latest.totalAmount
                     } else if (res.totalAmount > 0.0) {
                         res.totalAmount
                     } else {
@@ -214,22 +216,22 @@ class AiPolishWorker(
 
                     val fallbackCategoryItem = applicationContext.getString(
                         R.string.default_category_purchase,
-                        applicationContext.getString(receipt.parsedCategory.labelRes),
+                        applicationContext.getString(latest.parsedCategory.labelRes),
                     )
                     dao.upsertReceipt(
-                        receipt.copy(
-                            storeName = if (receipt.storeName.isNotBlank() && receipt.storeName != defaultStore) receipt.storeName else res.storeName,
-                            itemTitle = if (receipt.itemTitle.isNotBlank() && receipt.itemTitle != defaultItem && receipt.itemTitle != fallbackCategoryItem) receipt.itemTitle else res.itemTitle,
+                        latest.copy(
+                            storeName = if (latest.storeName.isNotBlank() && latest.storeName != defaultStore) latest.storeName else res.storeName,
+                            itemTitle = if (latest.itemTitle.isNotBlank() && latest.itemTitle != defaultItem && latest.itemTitle != fallbackCategoryItem) latest.itemTitle else res.itemTitle,
                             category = res.category.name,
                             totalAmount = mergedAmount,
-                            currency = res.currency.ifBlank { receipt.currency },
+                            currency = res.currency.ifBlank { latest.currency },
                             purchaseDateEpochDay = purchaseDay,
                             returnDeadlineEpochDay = returnDay,
-                            returnDateVerified = receipt.returnDateVerified || res.returnDateExplicitlyPrinted,
+                            returnDateVerified = latest.returnDateVerified || res.returnDateExplicitlyPrinted,
                             warrantyEndEpochDay = warrantyDay,
-                            warrantyDateVerified = receipt.warrantyDateVerified || res.warrantyDateExplicitlyPrinted,
-                            serialNumber = receipt.serialNumber.ifBlank { res.serialNumber },
-                            notes = if (receipt.notes.isBlank()) res.policySummary else receipt.notes,
+                            warrantyDateVerified = latest.warrantyDateVerified || res.warrantyDateExplicitlyPrinted,
+                            serialNumber = latest.serialNumber.ifBlank { res.serialNumber },
+                            notes = if (latest.notes.isBlank()) res.policySummary else latest.notes,
                             extractionStatus = ExtractionStatus.AI_VERIFIED.name,
                             extractionEngineUsed = res.modelUsed,
                             updatedAtMillis = System.currentTimeMillis(),
@@ -238,10 +240,12 @@ class AiPolishWorker(
                     polishedCount++
                 }
                 is AiExtractionOutcome.QuotaOrTransientExhausted -> {
-                    val nextRetries = receipt.aiRetryCount + 1
+                    val latest = dao.getReceiptById(receipt.id) ?: continue
+                    if (latest.archived) continue
+                    val nextRetries = latest.aiRetryCount + 1
                     if (nextRetries >= 5) {
                         dao.upsertReceipt(
-                            receipt.copy(
+                            latest.copy(
                                 aiRetryCount = nextRetries,
                                 extractionStatus = ExtractionStatus.LOCAL_FAST_PATH.name,
                                 extractionEngineUsed = applicationContext.getString(R.string.engine_ocr_max_retries),
@@ -249,13 +253,15 @@ class AiPolishWorker(
                             )
                         )
                     } else {
-                        dao.upsertReceipt(receipt.copy(aiRetryCount = nextRetries))
+                        dao.upsertReceipt(latest.copy(aiRetryCount = nextRetries))
                         anyNeedsRetry = true
                     }
                 }
                 is AiExtractionOutcome.FatalError -> {
+                    val latest = dao.getReceiptById(receipt.id) ?: continue
+                    if (latest.archived) continue
                     dao.upsertReceipt(
-                        receipt.copy(
+                        latest.copy(
                             extractionStatus = ExtractionStatus.LOCAL_FAST_PATH.name,
                             extractionEngineUsed = applicationContext.getString(R.string.engine_ocr_fallback),
                             updatedAtMillis = System.currentTimeMillis(),
@@ -290,6 +296,16 @@ class DeadlineAlertWorker(
         val leadDays = settings.alertLeadDays.toLong()
         val today = VaultDate.todayEpochDay()
         val alertDedupPrefs = applicationContext.getSharedPreferences("vault_alert_dedup", Context.MODE_PRIVATE)
+        // Prune dedup entries older than 7 days to keep SharedPreferences bounded
+        val staleKeys = alertDedupPrefs.all.keys.filter { key ->
+            val daySuffix = key.substringAfterLast('_').toLongOrNull()
+            daySuffix != null && daySuffix < today - 7L
+        }
+        if (staleKeys.isNotEmpty()) {
+            alertDedupPrefs.edit().apply {
+                staleKeys.forEach { remove(it) }
+            }.apply()
+        }
         val receipts = VaultDatabase.getInstance(applicationContext).receiptDao().getActiveAlertReceipts()
 
         receipts.forEach { receipt ->

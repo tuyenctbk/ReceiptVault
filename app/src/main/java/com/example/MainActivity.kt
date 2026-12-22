@@ -13,6 +13,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -189,6 +190,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        vaultViewModel.refreshClock()
+    }
+
     override fun onDestroy() {
         supportBillingViewModel.unbindActivity(this)
         super.onDestroy()
@@ -300,18 +306,26 @@ private fun ReceiptVaultMainScaffold(
         val intent = launchIntent ?: return@LaunchedEffect
         when (intent.action) {
             Intent.ACTION_SEND -> {
-                val streamUri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val extraStreamUri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
                 } else {
                     @Suppress("DEPRECATION")
                     intent.getParcelableExtra(Intent.EXTRA_STREAM)
                 }
+                val streamUri = extraStreamUri
+                    ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
                 val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
                 if (streamUri != null) {
-                    navController.navigate(Routes.CAPTURE) { launchSingleTop = true }
+                    navController.navigate(Routes.CAPTURE) {
+                        popUpTo(Routes.VAULT) { saveState = true }
+                        launchSingleTop = true
+                    }
                     viewModel.ingestImageUri(streamUri)
                 } else if (!sharedText.isNullOrBlank()) {
-                    navController.navigate(Routes.CAPTURE) { launchSingleTop = true }
+                    navController.navigate(Routes.CAPTURE) {
+                        popUpTo(Routes.VAULT) { saveState = true }
+                        launchSingleTop = true
+                    }
                     viewModel.ingestSharedText(sharedText)
                 }
                 onConsumeIntent()
@@ -361,7 +375,10 @@ private fun ReceiptVaultMainScaffold(
                     FloatingActionButton(
                         onClick = {
                             viewModel.resetCaptureState()
-                            navController.navigate(Routes.CAPTURE) { launchSingleTop = true }
+                            navController.navigate(Routes.CAPTURE) {
+                                popUpTo(Routes.VAULT) { saveState = true }
+                                launchSingleTop = true
+                            }
                         },
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -398,9 +415,18 @@ private fun ReceiptVaultMainScaffold(
                                         }
                                     },
                                     icon = {
+                                        val iconScale by animateFloatAsState(
+                                            targetValue = if (selected) 1.08f else 1f,
+                                            animationSpec = spring(
+                                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                stiffness = Spring.StiffnessMedium,
+                                            ),
+                                            label = "nav_icon_scale_${item.route}",
+                                        )
                                         Icon(
                                             imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
                                             contentDescription = label,
+                                            modifier = Modifier.scale(iconScale),
                                         )
                                     },
                                     label = {
@@ -490,7 +516,10 @@ private fun ReceiptVaultMainScaffold(
                                 },
                                 onScanClick = {
                                     viewModel.resetCaptureState()
-                                    navController.navigate(Routes.CAPTURE) { launchSingleTop = true }
+                                    navController.navigate(Routes.CAPTURE) {
+                                        popUpTo(Routes.VAULT) { saveState = true }
+                                        launchSingleTop = true
+                                    }
                                 },
                                 onOpenSupportHub = {
                                     navController.navigate(Routes.SUPPORT_DEVELOPMENT) {

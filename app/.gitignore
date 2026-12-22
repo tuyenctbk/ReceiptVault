@@ -1,7 +1,17 @@
 /build
 build/
+.cxx/
+.externalNativeBuild/
+proguard/
 *.apk
 *.aab
+*.aar
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.pem
 *.log
+*.tmp
+*.bak
+.DS_Store

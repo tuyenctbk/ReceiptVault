@@ -12,6 +12,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -44,6 +45,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
@@ -51,13 +53,18 @@ import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.HourglassTop
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -85,7 +92,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -280,6 +290,7 @@ fun CaptureAndReviewScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CaptureHubContent(
     onLaunchScanner: () -> Unit,
@@ -287,14 +298,21 @@ private fun CaptureHubContent(
     onPasteTextSubmit: (String) -> Unit,
     onStartManual: () -> Unit,
 ) {
+    val vaultColors = LocalVaultColors.current
     var showPasteBox by remember { mutableStateOf(false) }
     var pastedReceiptText by remember { mutableStateOf("") }
+    val pasteChevronRotation by animateFloatAsState(
+        targetValue = if (showPasteBox) 180f else 0f,
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+        label = "paste_chevron_rotation",
+    )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(16.dp)
+            .padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
@@ -310,37 +328,65 @@ private fun CaptureHubContent(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(22.dp))
                 .clickable(onClick = onLaunchScanner)
                 .testTag("capture_document_scanner_card"),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
+            shape = RoundedCornerShape(22.dp),
+            border = BorderStroke(1.dp, vaultColors.gold.copy(alpha = 0.32f)),
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         ) {
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(
+                                vaultColors.deepHero,
+                                MaterialTheme.colorScheme.primary,
+                            )
+                        )
+                    ),
             ) {
-                Box(
+                Row(
                     modifier = Modifier
-                        .size(52.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f)),
-                    contentAlignment = Alignment.Center,
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Icon(Icons.Filled.DocumentScanner, contentDescription = null)
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.capture_scanner_title), style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        stringResource(R.string.capture_scanner_sub),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.86f),
+                    Box(
+                        modifier = Modifier
+                            .size(54.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.16f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.DocumentScanner,
+                            contentDescription = null,
+                            tint = vaultColors.deepHeroAccent,
+                            modifier = Modifier.size(26.dp),
+                        )
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.capture_scanner_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Color.White,
+                        )
+                        Text(
+                            text = stringResource(R.string.capture_scanner_sub),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.84f),
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.85f),
                     )
                 }
             }
@@ -365,13 +411,22 @@ private fun CaptureHubContent(
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(
-                        Icons.Filled.PhotoLibrary,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.PhotoLibrary,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                     Text(stringResource(R.string.capture_photo_title), style = MaterialTheme.typography.titleMedium)
                     Text(
                         stringResource(R.string.capture_photo_sub),
@@ -394,13 +449,22 @@ private fun CaptureHubContent(
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(
-                        Icons.Filled.EditNote,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.EditNote,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                     Text(stringResource(R.string.capture_manual_title), style = MaterialTheme.typography.titleMedium)
                     Text(
                         stringResource(R.string.capture_manual_sub),
@@ -426,11 +490,25 @@ private fun CaptureHubContent(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Icon(Icons.Filled.ContentPaste, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Column {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.ContentPaste,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(stringResource(R.string.capture_paste_title), style = MaterialTheme.typography.titleMedium)
                         Text(
                             stringResource(R.string.capture_paste_sub),
@@ -438,6 +516,12 @@ private fun CaptureHubContent(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    Icon(
+                        imageVector = Icons.Filled.ExpandMore,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.rotate(pasteChevronRotation),
+                    )
                 }
                 AnimatedVisibility(visible = showPasteBox) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -462,6 +546,77 @@ private fun CaptureHubContent(
                             Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.action_extract))
+                        }
+                    }
+                }
+            }
+        }
+
+        // Offline-First Extraction & Privacy Assurance Card
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(99.dp),
+                        color = vaultColors.goldContainer,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.onboard_3_eyebrow),
+                            style = MonoChipStyle,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.onboard_3_sub),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf(
+                        Icons.Filled.DocumentScanner to R.string.onboard_1_feat_1,
+                        Icons.Filled.TouchApp to R.string.onboard_1_feat_3,
+                        Icons.Filled.NotificationsActive to R.string.onboard_2_feat_1,
+                        Icons.Filled.Lock to R.string.onboard_3_feat_1,
+                    ).forEach { (icon, labelRes) ->
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Text(
+                                    text = stringResource(labelRes),
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
                         }
                     }
                 }
@@ -520,6 +675,7 @@ private fun ReviewAndTapToFillForm(
     var warrantyVerified by remember(initialReceipt.id) { mutableStateOf(initialReceipt.warrantyDateVerified) }
     var serialNumber by remember(initialReceipt.id) { mutableStateOf(initialReceipt.serialNumber) }
     var notes by remember(initialReceipt.id) { mutableStateOf(initialReceipt.notes) }
+    var lastTappedToken by remember(initialReceipt.id) { mutableStateOf<String?>(null) }
 
     val tokens: List<OcrTokenChip> = remember(initialReceipt.ocrTokensJson) {
         OnDeviceOcrEngine.deserializeTokens(initialReceipt.ocrTokensJson)
@@ -574,7 +730,12 @@ private fun ReviewAndTapToFillForm(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(170.dp)
-                            .clip(RoundedCornerShape(12.dp)),
+                            .clip(RoundedCornerShape(12.dp))
+                            .border(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
+                                shape = RoundedCornerShape(12.dp),
+                            ),
                     )
                     if (tokens.isNotEmpty()) {
                         Row(
@@ -594,8 +755,10 @@ private fun ReviewAndTapToFillForm(
                         }
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(tokens.take(14)) { chip ->
+                                val isRecentlyTapped = lastTappedToken == chip.text
                                 AssistChip(
                                     onClick = {
+                                        lastTappedToken = chip.text
                                         when (chip.kind) {
                                             TokenKind.AMOUNT -> {
                                                 val numericMatch = Regex("""\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?""")
@@ -610,12 +773,12 @@ private fun ReviewAndTapToFillForm(
                                                 }
                                             }
                                             TokenKind.SERIAL -> {
-                                                serialNumber = chip.text.substringAfter(":").trim()
+                                                serialNumber = StorePolicyKnowledgeBase.extractSerialToken(chip.text)
                                             }
                                             TokenKind.DATE -> {
-                                                purchaseDay = StorePolicyKnowledgeBase
-                                                    .parseLocalFastPath(chip.text)
-                                                    .purchaseDateEpochDay
+                                                StorePolicyKnowledgeBase.extractDateEpochDay(chip.text)?.let {
+                                                    purchaseDay = it
+                                                }
                                             }
                                             TokenKind.TEXT -> {
                                                 if (storeName.isBlank() || storeName == defaultStoreName) {
@@ -626,6 +789,18 @@ private fun ReviewAndTapToFillForm(
                                             }
                                         }
                                     },
+                                    colors = AssistChipDefaults.assistChipColors(
+                                        containerColor = if (isRecentlyTapped) {
+                                            MaterialTheme.colorScheme.primaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.surface
+                                        },
+                                        labelColor = if (isRecentlyTapped) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                    ),
                                     label = {
                                         Text(
                                             text = chip.text,
@@ -959,7 +1134,6 @@ private fun PolicyTruthPill(
     onToggle: () -> Unit,
 ) {
     val vaultColors = LocalVaultColors.current
-    val defaultStoreName = stringResource(R.string.default_store_name)
     val tint = if (verified) vaultColors.verified else vaultColors.warning
     Surface(
         shape = RoundedCornerShape(99.dp),
@@ -1002,7 +1176,6 @@ private fun SavedSuccessContent(
 ) {
     val context = LocalContext.current
     val vaultColors = LocalVaultColors.current
-    val defaultStoreName = stringResource(R.string.default_store_name)
     val badgeScale = remember { Animatable(0.55f) }
     LaunchedEffect(Unit) {
         badgeScale.animateTo(
@@ -1079,6 +1252,10 @@ private fun SavedSuccessContent(
                         onToastMessage(context.getString(R.string.toast_no_deadline))
                     }
                 },
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
                 modifier = Modifier
                     .weight(1f)
                     .testTag("success_add_calendar_button"),

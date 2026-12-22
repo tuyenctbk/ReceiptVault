@@ -275,7 +275,11 @@ class GeminiReceiptExtractor(
         } else {
             ""
         }
-        val paidFormatted = "${receipt.currency} ${String.format(Locale.getDefault(), "%.2f", receipt.totalAmount)}"
+        val paidFormatted = if (receipt.currency.equals("VND", ignoreCase = true)) {
+            "${receipt.currency} ${String.format(Locale.US, "%,d", receipt.totalAmount.toLong())}"
+        } else {
+            "${receipt.currency} ${String.format(Locale.US, "%,.2f", receipt.totalAmount)}"
+        }
         return context.getString(
             R.string.claim_fallback_draft,
             receipt.itemTitle,

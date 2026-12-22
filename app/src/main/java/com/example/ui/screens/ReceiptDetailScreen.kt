@@ -8,6 +8,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -57,6 +60,7 @@ import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -251,6 +255,11 @@ fun ReceiptDetailScreen(
                             modifier = Modifier
                                 .size(width = 240.dp, height = 180.dp)
                                 .clip(RoundedCornerShape(16.dp))
+                                .border(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
+                                    shape = RoundedCornerShape(16.dp),
+                                )
                                 .clickable { fullscreenPhotoUri = uriStr },
                         )
                     }
@@ -262,6 +271,11 @@ fun ReceiptDetailScreen(
                                 )
                             },
                             shape = RoundedCornerShape(16.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f),
+                                contentColor = MaterialTheme.colorScheme.primary,
+                            ),
                             modifier = Modifier
                                 .size(width = 128.dp, height = 180.dp)
                                 .testTag("detail_add_photo_card"),
@@ -271,9 +285,25 @@ fun ReceiptDetailScreen(
                                 verticalArrangement = Arrangement.Center,
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null)
-                                Spacer(Modifier.height(6.dp))
-                                Text(stringResource(R.string.detail_add_photo), style = MaterialTheme.typography.labelMedium)
+                                Box(
+                                    modifier = Modifier
+                                        .size(44.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primaryContainer),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        Icons.Filled.AddPhotoAlternate,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    )
+                                }
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    stringResource(R.string.detail_add_photo),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
                             }
                         }
                     }
@@ -363,6 +393,8 @@ fun ReceiptDetailScreen(
 
                     receipt.returnDeadlineEpochDay?.let { epoch ->
                         val daysLeft = epoch - today
+                        val totalSpan = (epoch - receipt.purchaseDateEpochDay).coerceAtLeast(1L)
+                        val remainingFraction = (daysLeft.toFloat() / totalSpan.toFloat()).coerceIn(0f, 1f)
                         val color = when {
                             daysLeft < 0 -> MaterialTheme.colorScheme.onSurfaceVariant
                             daysLeft <= 3 -> vaultColors.urgent
@@ -379,18 +411,25 @@ fun ReceiptDetailScreen(
                             },
                             verified = receipt.returnDateVerified,
                             accent = color,
+                            remainingFraction = remainingFraction,
                         )
                     } ?: Text(stringResource(R.string.detail_no_return), style = MaterialTheme.typography.bodyMedium)
 
                     receipt.warrantyEndEpochDay?.let { epoch ->
                         val daysLeft = epoch - today
+                        val totalSpan = (epoch - receipt.purchaseDateEpochDay).coerceAtLeast(1L)
+                        val remainingFraction = (daysLeft.toFloat() / totalSpan.toFloat()).coerceIn(0f, 1f)
                         DeadlineRow(
                             label = stringResource(R.string.field_warranty),
                             dateText = VaultDate.formatShort(epoch),
-                            countdown = if (daysLeft < 0) stringResource(R.string.detail_expired)
-                            else stringResource(R.string.detail_days_left, daysLeft),
+                            countdown = when {
+                                daysLeft < 0 -> stringResource(R.string.detail_expired)
+                                daysLeft == 0L -> stringResource(R.string.detail_closes_today)
+                                else -> stringResource(R.string.detail_days_left, daysLeft)
+                            },
                             verified = receipt.warrantyDateVerified,
                             accent = MaterialTheme.colorScheme.primary,
+                            remainingFraction = remainingFraction,
                         )
                     }
 
@@ -398,6 +437,7 @@ fun ReceiptDetailScreen(
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
                                 text = receipt.notes,
@@ -429,6 +469,10 @@ fun ReceiptDetailScreen(
                                     onToastMessage(context.getString(R.string.toast_no_deadline))
                                 }
                             },
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ),
                             modifier = Modifier.testTag("detail_calendar_button"),
                         ) {
                             Icon(Icons.Filled.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -1027,42 +1071,68 @@ private fun DeadlineRow(
     countdown: String,
     verified: Boolean,
     accent: Color,
+    remainingFraction: Float,
 ) {
     val truthLabel = stringResource(if (verified) R.string.status_verified else R.string.status_estimated)
-    Row(
+    val animatedProgress by animateFloatAsState(
+        targetValue = remainingFraction.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing),
+        label = "deadline_progress_$label",
+    )
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Text(label, style = MaterialTheme.typography.labelLarge)
-                Icon(
-                    imageVector = if (verified) Icons.Filled.VerifiedUser else Icons.Filled.WarningAmber,
-                    contentDescription = truthLabel,
-                    tint = accent,
-                    modifier = Modifier.size(14.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(label, style = MaterialTheme.typography.labelLarge)
+                    Icon(
+                        imageVector = if (verified) Icons.Filled.VerifiedUser else Icons.Filled.WarningAmber,
+                        contentDescription = truthLabel,
+                        tint = accent,
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.detail_date_truth, dateText, truthLabel),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(
-                text = stringResource(R.string.detail_date_truth, dateText, truthLabel),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = accent.copy(alpha = 0.14f),
+            ) {
+                Text(
+                    text = countdown,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = accent,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+            }
         }
-        Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = accent.copy(alpha = 0.14f),
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(5.dp)
+                .clip(RoundedCornerShape(99.dp))
+                .background(accent.copy(alpha = 0.14f)),
         ) {
-            Text(
-                text = countdown,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = accent,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction = animatedProgress.coerceAtLeast(if (remainingFraction > 0f) 0.04f else 0f))
+                    .height(5.dp)
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(accent),
             )
         }
     }

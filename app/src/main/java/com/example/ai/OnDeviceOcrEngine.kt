@@ -185,6 +185,20 @@ class OnDeviceOcrEngine(private val context: Context) {
                 }
             }
         }
+        // Prioritize Grand Total / Total rows before Subtotal/Tax so Tap-to-Fill surfaces key totals first
+        prioritizedTokens.sortBy { chip ->
+            val lower = chip.text.lowercase()
+            when {
+                chip.kind == TokenKind.AMOUNT &&
+                    (lower.contains("total") || lower.contains("amount due")) &&
+                    !lower.contains("subtotal") && !lower.contains("sub-total") -> 0
+                chip.kind == TokenKind.SERIAL -> 1
+                chip.kind == TokenKind.DATE && !lower.contains("return") -> 2
+                chip.kind == TokenKind.DATE -> 3
+                chip.kind == TokenKind.AMOUNT -> 4
+                else -> 5
+            }
+        }
         tokens.addAll(prioritizedTokens)
         tokens.addAll(regularTokens)
 
@@ -299,9 +313,9 @@ class OnDeviceOcrEngine(private val context: Context) {
 
     private fun classifyToken(text: String): TokenKind {
         return when {
-            Regex("""[$€£]?\s*\d{1,5}[.,]\d{2}""").containsMatchIn(text) -> TokenKind.AMOUNT
-            Regex("""\b\d{1,2}[/\-]\d{1,2}[/\-]\d{2,4}\b|\b202\d-\d{1,2}-\d{1,2}\b""").containsMatchIn(text) -> TokenKind.DATE
             Regex("""(?i)(?:S/N|SN|IMEI|Serial)""").containsMatchIn(text) -> TokenKind.SERIAL
+            Regex("""[$€£₫]?\s*\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?(?:\s*(?:₫|VND))?|[$€£]?\s*\d{1,6}[.,]\d{2}""").containsMatchIn(text) -> TokenKind.AMOUNT
+            Regex("""\b\d{1,2}\s*[/\-–]\s*\d{1,2}\s*[/\-–]\s*\d{2,4}\b|\b(?:19|20)\d{2}\s*[-–]\s*\d{1,2}\s*[-–]\s*\d{1,2}\b|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+(?:19|20)\d{2}\b""", RegexOption.IGNORE_CASE).containsMatchIn(text) -> TokenKind.DATE
             else -> TokenKind.TEXT
         }
     }

@@ -25,6 +25,8 @@ import com.example.engagement.PromptUserOutcome
 import com.example.engagement.SmartPromptEngine
 import com.example.ui.theme.AppThemeMode
 import com.example.util.VaultDate
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -58,6 +60,7 @@ data class VaultDashboardUiState(
     val totalProtectedAmount: Double = 0.0,
     val primaryCurrency: String = "USD",
     val otherCurrencyCount: Int = 0,
+    val todayEpochDay: Long = VaultDate.todayEpochDay(),
     val showHomeDonationBanner: Boolean = false,
     val supporterUnlocked: Boolean = false,
 )
@@ -91,6 +94,8 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _selectedFilter = MutableStateFlow(VaultFilter.ACTIVE)
     private val _searchQuery = MutableStateFlow("")
+    private val _todayEpochDay = MutableStateFlow(VaultDate.todayEpochDay())
+    private var activeIngestionJob: Job? = null
 
     private val _captureState = MutableStateFlow<CaptureUiState>(CaptureUiState.Idle)
     val captureState: StateFlow<CaptureUiState> = _captureState.asStateFlow()
@@ -117,13 +122,17 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DonationEngagementState())
 
     val dashboardState: StateFlow<VaultDashboardUiState> = combine(
-        repository.allReceipts,
-        _selectedFilter,
-        _searchQuery,
-        donationState,
-        settingsState,
-    ) { receipts, filter, query, donation, settings ->
-        val today = VaultDate.todayEpochDay()
+        combine(
+            repository.allReceipts,
+            _selectedFilter,
+            _searchQuery,
+        ) { receipts, filter, query -> Triple(receipts, filter, query) },
+        combine(
+            donationState,
+            settingsState,
+            _todayEpochDay,
+        ) { donation, settings, today -> Triple(donation, settings, today) },
+    ) { (receipts, filter, query), (donation, settings, today) ->
         val leadDays = settings.alertLeadDays.toLong()
         val active = receipts.filter { !it.archived }
         val urgentCount = active.count { r ->
@@ -188,6 +197,7 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
             totalProtectedAmount = totalProtected,
             primaryCurrency = primaryCurrency,
             otherCurrencyCount = otherCurrencies,
+            todayEpochDay = today,
             showHomeDonationBanner = DonationEngagementManager.shouldShowHomeBanner(donation),
             supporterUnlocked = donation.supporterUnlocked,
         )
@@ -260,6 +270,13 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun refreshClock() {
+        val current = VaultDate.todayEpochDay()
+        if (_todayEpochDay.value != current) {
+            _todayEpochDay.value = current
+        }
+    }
+
     fun observeReceipt(id: String) = repository.observeReceipt(id)
 
     fun setFilter(filter: VaultFilter) {
@@ -271,7 +288,8 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun ingestImageUri(uri: Uri, forceCloudAi: Boolean = false) {
-        viewModelScope.launch {
+        activeIngestionJob?.cancel()
+        activeIngestionJob = viewModelScope.launch {
             _captureState.value = CaptureUiState.Processing(appContext.getString(R.string.processing_ocr))
             try {
                 val summary: ScanIngestionSummary = repository.ingestCapturedImage(uri, forceCloudAi)
@@ -280,6 +298,8 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
                     statusBanner = summary.statusBanner,
                     queuedDueToQuota = summary.queuedDueToQuota,
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _captureState.value = CaptureUiState.Error(
                     e.localizedMessage ?: appContext.getString(R.string.error_read_image)
@@ -289,7 +309,8 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun ingestSharedText(text: String) {
-        viewModelScope.launch {
+        activeIngestionJob?.cancel()
+        activeIngestionJob = viewModelScope.launch {
             _captureState.value = CaptureUiState.Processing(appContext.getString(R.string.processing_text))
             try {
                 val summary = repository.ingestSharedPlainText(text)
@@ -298,6 +319,8 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
                     statusBanner = summary.statusBanner,
                     queuedDueToQuota = summary.queuedDueToQuota,
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _captureState.value = CaptureUiState.Error(
                     e.localizedMessage ?: appContext.getString(R.string.error_parse_text)
@@ -351,6 +374,8 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun resetCaptureState() {
+        activeIngestionJob?.cancel()
+        activeIngestionJob = null
         val current = _captureState.value
         _captureState.value = CaptureUiState.Idle
         if (current is CaptureUiState.ReviewReady) {
@@ -361,6 +386,8 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun discardDraftAndReset(draft: ReceiptEntity?) {
+        activeIngestionJob?.cancel()
+        activeIngestionJob = null
         _captureState.value = CaptureUiState.Idle
         if (draft != null) {
             viewModelScope.launch {

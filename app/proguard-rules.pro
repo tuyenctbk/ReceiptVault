@@ -7,6 +7,9 @@
 -keep interface com.example.data.ReceiptDao { *; }
 -keep class com.example.data.VaultDatabase { *; }
 
+# WorkManager Workers instantiated via reflection
+-keep class com.example.worker.** { *; }
+
 # Google Play Billing
 -keep class com.android.billingclient.api.** { *; }
 

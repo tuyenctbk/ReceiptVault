@@ -60,11 +60,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -108,7 +110,7 @@ private data class OnboardingPageSpec(
     val features: List<OnboardingFeaturePill>,
 )
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingScreen(
     selectedCurrency: String,
@@ -201,10 +203,10 @@ fun OnboardingScreen(
                 center = center,
             )
             drawCircle(
-                color = goldColor.copy(alpha = 0.14f),
+                color = goldColor.copy(alpha = 0.10f),
                 radius = size.minDimension * 0.44f * haloScale,
                 center = center,
-                style = Stroke(width = 1.5.dp.toPx()),
+                style = Stroke(width = 1.25.dp.toPx()),
             )
         }
 
@@ -416,21 +418,27 @@ fun OnboardingScreen(
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                                ) {
-                                    listOf("USD", "EUR", "GBP", "VND").forEach { curr ->
-                                        FilterChip(
+                                val segmentedColors = SegmentedButtonDefaults.colors(
+                                    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    activeBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+                                    inactiveContainerColor = MaterialTheme.colorScheme.surface,
+                                    inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    inactiveBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
+                                )
+                                val currencies = listOf("USD", "EUR", "GBP", "VND")
+                                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                    currencies.forEachIndexed { index, curr ->
+                                        SegmentedButton(
                                             selected = selectedCurrency == curr,
                                             onClick = { onCurrencySelected(curr) },
-                                            label = { Text(curr, style = MonoChipStyle) },
-                                            colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            ),
+                                            shape = SegmentedButtonDefaults.itemShape(index = index, count = currencies.size),
+                                            colors = segmentedColors,
+                                            icon = {},
                                             modifier = Modifier.testTag("onboarding_currency_$curr"),
-                                        )
+                                        ) {
+                                            Text(curr, style = MonoChipStyle)
+                                        }
                                     }
                                 }
                                 Text(
@@ -438,21 +446,19 @@ fun OnboardingScreen(
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                                ) {
-                                    listOf(1, 3, 5, 7).forEach { days ->
-                                        FilterChip(
+                                val leadOptions = listOf(1, 3, 5, 7)
+                                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                    leadOptions.forEachIndexed { index, days ->
+                                        SegmentedButton(
                                             selected = selectedLeadDays == days,
                                             onClick = { onLeadDaysSelected(days) },
-                                            label = { Text(stringResource(R.string.lead_days_chip, days), style = MonoChipStyle) },
-                                            colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            ),
+                                            shape = SegmentedButtonDefaults.itemShape(index = index, count = leadOptions.size),
+                                            colors = segmentedColors,
+                                            icon = {},
                                             modifier = Modifier.testTag("onboarding_lead_${days}d"),
-                                        )
+                                        ) {
+                                            Text(stringResource(R.string.chip_days, days), style = MonoChipStyle)
+                                        }
                                     }
                                 }
                             }

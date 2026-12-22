@@ -19,7 +19,10 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,6 +82,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -116,7 +120,7 @@ fun VaultHomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val vaultColors = LocalVaultColors.current
-    val today = remember(uiState.receipts.size) { VaultDate.todayEpochDay() }
+    val today = uiState.todayEpochDay
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -206,8 +210,13 @@ fun VaultHomeScreen(
                                 painter = painterResource(id = R.drawable.ic_receiptvault_emblem_1796569773399),
                                 contentDescription = stringResource(R.string.cd_app_icon),
                                 modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(RoundedCornerShape(12.dp)),
+                                    .size(46.dp)
+                                    .clip(RoundedCornerShape(13.dp))
+                                    .border(
+                                        width = 1.dp,
+                                        color = vaultColors.gold.copy(alpha = 0.42f),
+                                        shape = RoundedCornerShape(13.dp),
+                                    ),
                             )
                         }
                     }
@@ -225,18 +234,24 @@ fun VaultHomeScreen(
                             label = stringResource(R.string.metric_protected),
                             value = protectedFormatted,
                             accent = vaultColors.deepHeroAccent,
+                            highlighted = uiState.selectedFilter == VaultFilter.ACTIVE,
+                            onClick = { onSelectFilter(VaultFilter.ACTIVE) },
                             modifier = Modifier.weight(1.25f),
                         )
                         HeroMetricTile(
                             label = stringResource(R.string.metric_active),
                             value = "${uiState.activeCount}",
                             accent = Color.White,
+                            highlighted = false,
+                            onClick = { onSelectFilter(VaultFilter.ACTIVE) },
                             modifier = Modifier.weight(0.62f),
                         )
                         HeroMetricTile(
                             label = stringResource(R.string.metric_alerts),
                             value = "${uiState.urgentReturnCount}",
                             accent = if (uiState.urgentReturnCount > 0) vaultColors.gold else vaultColors.deepHeroAccent,
+                            highlighted = uiState.urgentReturnCount > 0 || uiState.selectedFilter == VaultFilter.RETURN_SOON,
+                            onClick = { onSelectFilter(VaultFilter.RETURN_SOON) },
                             modifier = Modifier.weight(0.68f),
                         )
                     }
@@ -424,12 +439,20 @@ private fun HeroMetricTile(
     label: String,
     value: String,
     accent: Color,
+    highlighted: Boolean = false,
+    onClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier,
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(14.dp),
-        color = Color.White.copy(alpha = 0.1f),
+        color = Color.White.copy(alpha = if (highlighted) 0.14f else 0.10f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (highlighted) accent.copy(alpha = 0.34f) else Color.White.copy(alpha = 0.10f),
+        ),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -519,12 +542,28 @@ private fun ReceiptVaultCard(
         1f
     }
 
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed) 0.985f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
+        label = "receipt_card_press_scale",
+    )
+
     Card(
         modifier = modifier
             .fillMaxWidth()
+            .scale(pressScale)
             .alpha(scaleAlpha)
             .clip(RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = androidx.compose.material3.ripple(),
+                onClick = onClick,
+            )
             .testTag("receipt_card_${receipt.id}"),
         shape = RoundedCornerShape(18.dp),
         border = BorderStroke(
@@ -563,7 +602,12 @@ private fun ReceiptVaultCard(
                     modifier = Modifier
                         .size(48.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.28f),
+                            shape = RoundedCornerShape(12.dp),
+                        ),
                 )
             } else {
                 Surface(

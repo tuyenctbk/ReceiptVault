@@ -392,4 +392,73 @@ class ExampleUnitTest {
         assertTrue(parsed.returnDateVerified)
         assertTrue(parsed.warrantyDateVerified)
     }
+
+    @Test
+    fun `local fast path handles hyphenated return policies month warranties day-first dates and serial tokens`() {
+        val receipt = """
+            AMAZON UK
+            Kindle Paperwhite Signature
+            Order Date: 16 Dec 2026
+            Total: £189.99
+            30-day return policy
+            18-month warranty included
+            Serial # G001-9988-ABCD
+        """.trimIndent()
+
+        val parsed = StorePolicyKnowledgeBase.parseLocalFastPath(receipt)
+        assertEquals("Amazon", parsed.storeName)
+        assertEquals("GBP", parsed.currency)
+        assertEquals(189.99, parsed.totalAmount, 0.001)
+        assertEquals(VaultDate.toEpochDay(2026, 12, 16), parsed.purchaseDateEpochDay)
+        assertEquals(VaultDate.toEpochDay(2027, 1, 15), parsed.returnDeadlineEpochDay)
+        assertEquals(VaultDate.plusMonths(VaultDate.toEpochDay(2026, 12, 16), 18), parsed.warrantyEndEpochDay)
+        assertTrue(parsed.returnDateVerified)
+        assertTrue(parsed.warrantyDateVerified)
+        assertEquals("G001-9988-ABCD", parsed.serialNumber)
+
+        assertEquals(
+            VaultDate.toEpochDay(2026, 12, 16),
+            StorePolicyKnowledgeBase.extractDateEpochDay("Return by: 2026-12-16"),
+        )
+        assertEquals("SN984221XM6", StorePolicyKnowledgeBase.extractSerialToken("S/N SN984221XM6"))
+        assertEquals("C02Z91K8Q6LR", StorePolicyKnowledgeBase.extractSerialToken("Serial # C02Z91K8Q6LR"))
+
+        val bhReceipt = """
+            B&H PHOTO VIDEO
+            420 Ninth Ave, New York
+            Invoice #: BH-7741920
+            Purchase Date: 2026-12-18
+            Sony A7C II Mirrorless Camera
+            Total: $1,499.00
+        """.trimIndent()
+        val parsedBh = StorePolicyKnowledgeBase.parseLocalFastPath(bhReceipt)
+        assertEquals("B&H Photo", parsedBh.storeName)
+        assertEquals("Sony A7C II Mirrorless Camera", parsedBh.itemTitle)
+
+        val appleAddressReceipt = """
+            APPLE STORE
+            Fifth Avenue, New York
+            Order #: W948201144
+            Purchase Date: 2026-12-10
+            MacBook Air M4 13-inch
+            Grand Total: $1,199.00
+        """.trimIndent()
+        val parsedApple = StorePolicyKnowledgeBase.parseLocalFastPath(appleAddressReceipt)
+        assertEquals("Apple Store", parsedApple.storeName)
+        assertEquals("MacBook Air M4 13-inch", parsedApple.itemTitle)
+
+        // Tolerate OCR whitespace around hyphens on thermal receipts
+        val spacedOcrDates = """
+            BEST BUY #0412
+            Purchase Date: 2026 -12 -12
+            Sony WH-1000XM6 Headphones
+            Total: $349.99
+            Return by: 2026-12- 27
+        """.trimIndent()
+        val parsedSpaced = StorePolicyKnowledgeBase.parseLocalFastPath(spacedOcrDates)
+        assertEquals(VaultDate.toEpochDay(2026, 12, 12), parsedSpaced.purchaseDateEpochDay)
+        assertEquals(VaultDate.toEpochDay(2026, 12, 27), parsedSpaced.returnDeadlineEpochDay)
+        assertTrue(parsedSpaced.returnDateVerified)
+        assertTrue(parsedSpaced.confidenceScore >= 0.85f)
+    }
 }

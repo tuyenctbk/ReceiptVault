@@ -35,7 +35,12 @@ keystore.properties
 *.jks
 *.keystore
 *.p12
+*.pfx
 *.pem
+*.key
+*.crt
+*.cer
+*.der
 
 # Firebase & tooling logs
 firebase-debug.log
@@ -62,10 +67,14 @@ captures/
 # Profiling, dumps & logs
 *.hprof
 *.log
+proguard/
 
 # OS & editor junk
 .DS_Store
 Thumbs.db
 *.swp
 *.swo
+*.tmp
+*.bak
+*.orig
 *~

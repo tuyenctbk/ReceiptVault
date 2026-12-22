@@ -52,7 +52,7 @@ class ReceiptRepository(private val context: Context) {
 
     suspend fun setAlertLeadDays(days: Int) = prefs.setAlertLeadDays(days)
 
-    suspend fun setDefaultCurrency(currency: String) = prefs.setDefaultCurrency(currency)
+    suspend fun setDefaultCurrency(currency: String) = prefs.setDefaultCurrency(currency.trim().uppercase(Locale.US))
 
     suspend fun setThemeMode(mode: com.example.ui.theme.AppThemeMode) = prefs.setThemeMode(mode)
 
@@ -231,7 +231,10 @@ class ReceiptRepository(private val context: Context) {
         }
     }
 
-    suspend fun ingestSharedPlainText(sharedText: String): ScanIngestionSummary {
+    suspend fun ingestSharedPlainText(
+        sharedText: String,
+        forceCloudAi: Boolean = false,
+    ): ScanIngestionSummary {
         val settings = prefs.getSettingsSnapshot()
         val local = StorePolicyKnowledgeBase.parseLocalFastPath(
             rawOcrText = sharedText,
@@ -243,6 +246,37 @@ class ReceiptRepository(private val context: Context) {
             context.getString(R.string.default_category_purchase, context.getString(local.category.labelRes))
         }
         val localPolicyNote = formatPolicySummary(localStore, local.category)
+
+        val shouldSkipCloudForEco = settings.ecoModeOnDeviceFirst &&
+            !forceCloudAi &&
+            local.confidenceScore >= 0.85f &&
+            sharedText.trim().length >= 25
+
+        if (shouldSkipCloudForEco) {
+            val entity = ReceiptEntity(
+                storeName = localStore,
+                itemTitle = localItem,
+                category = local.category.name,
+                totalAmount = local.totalAmount,
+                currency = local.currency,
+                purchaseDateEpochDay = local.purchaseDateEpochDay,
+                returnDeadlineEpochDay = local.returnDeadlineEpochDay,
+                returnDateVerified = local.returnDateVerified,
+                warrantyEndEpochDay = local.warrantyEndEpochDay,
+                warrantyDateVerified = local.warrantyDateVerified,
+                serialNumber = local.serialNumber,
+                notes = localPolicyNote,
+                rawOcrText = sharedText,
+                extractionStatus = ExtractionStatus.LOCAL_FAST_PATH.name,
+                extractionEngineUsed = context.getString(R.string.engine_shared_text_fast),
+            )
+            return ScanIngestionSummary(
+                receipt = entity,
+                usedCloudAi = false,
+                queuedDueToQuota = false,
+                statusBanner = context.getString(R.string.banner_local_eco),
+            )
+        }
 
         val outcome = aiExtractor.extractStructured(
             ocrText = sharedText,

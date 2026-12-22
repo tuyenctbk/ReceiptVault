@@ -30,13 +30,16 @@ import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +55,7 @@ import com.example.ui.theme.AppThemeMode
 import com.example.ui.theme.LocalVaultColors
 import com.example.util.findActivity
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     settings: VaultSettingsState,
@@ -208,12 +211,16 @@ fun SettingsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(18.dp),
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                val chipColors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                val segmentedColors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    activeBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+                    inactiveContainerColor = MaterialTheme.colorScheme.surface,
+                    inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    inactiveBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -222,43 +229,67 @@ fun SettingsScreen(
                     Icon(Icons.Filled.NotificationsActive, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(stringResource(R.string.pref_alert_lead), style = MaterialTheme.typography.titleMedium)
                 }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(1, 3, 5, 7).forEach { days ->
-                        FilterChip(
+                val leadOptions = listOf(1, 3, 5, 7)
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    leadOptions.forEachIndexed { index, days ->
+                        SegmentedButton(
                             selected = settings.alertLeadDays == days,
                             onClick = { onLeadDaysChange(days) },
-                            label = { Text(stringResource(R.string.lead_days_chip, days)) },
-                            colors = chipColors,
-                        )
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = leadOptions.size),
+                            colors = segmentedColors,
+                            icon = {},
+                        ) {
+                            Text(
+                                text = stringResource(R.string.chip_days, days),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
 
                 Text(stringResource(R.string.pref_currency), style = MaterialTheme.typography.titleMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("USD", "EUR", "GBP", "VND").forEach { curr ->
-                        FilterChip(
+                val currencyOptions = listOf("USD", "EUR", "GBP", "VND")
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    currencyOptions.forEachIndexed { index, curr ->
+                        SegmentedButton(
                             selected = settings.defaultCurrency == curr,
                             onClick = { onCurrencyChange(curr) },
-                            label = { Text(curr) },
-                            colors = chipColors,
-                        )
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = currencyOptions.size),
+                            colors = segmentedColors,
+                            icon = {},
+                        ) {
+                            Text(
+                                text = curr,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
 
                 Text(stringResource(R.string.settings_appearance), style = MaterialTheme.typography.titleMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AppThemeMode.entries.forEach { mode ->
+                val themeOptions = AppThemeMode.entries
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    themeOptions.forEachIndexed { index, mode ->
                         val labelRes = when (mode) {
                             AppThemeMode.SYSTEM -> R.string.theme_system
                             AppThemeMode.LIGHT -> R.string.theme_light
                             AppThemeMode.DARK -> R.string.theme_dark
                         }
-                        FilterChip(
+                        SegmentedButton(
                             selected = settings.themeMode == mode,
                             onClick = { onThemeModeChange(mode) },
-                            label = { Text(stringResource(labelRes)) },
-                            colors = chipColors,
-                        )
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = themeOptions.size),
+                            colors = segmentedColors,
+                            icon = {},
+                        ) {
+                            Text(
+                                text = stringResource(labelRes),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }

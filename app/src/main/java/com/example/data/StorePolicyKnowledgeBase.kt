@@ -181,9 +181,10 @@ object StorePolicyKnowledgeBase {
         val purchaseDay = detectedPurchaseDay ?: VaultDate.todayEpochDay()
 
         val explicitReturnDay = extractKeywordEpochDay(combined, listOf("return by", "return before", "return deadline", "refund until"))
-        val explicitReturnDays = extractKeywordDays(combined, listOf("return within", "day return", "days return", "returns:"))
+        val explicitReturnDays = extractKeywordDays(combined, listOf("return within", "day return", "days return", "day refund", "days refund", "returns:"))
         val explicitWarrantyDay = extractKeywordEpochDay(combined, listOf("warranty until", "warranty exp", "warranty ends"))
-        val explicitWarrantyYears = extractKeywordYears(combined, listOf("year warranty", "yr warranty", "years warranty"))
+        val explicitWarrantyYears = extractKeywordYears(combined, listOf("year warranty", "yr warranty", "years warranty", "yrs warranty"))
+        val explicitWarrantyMonths = extractKeywordMonths(combined, listOf("month warranty", "months warranty", "mo warranty"))
 
         val policy = lookupPolicy(detectedStore, category)
 
@@ -198,10 +199,11 @@ object StorePolicyKnowledgeBase {
         val warrantyEndEpochDay = when {
             explicitWarrantyDay != null -> explicitWarrantyDay
             explicitWarrantyYears != null -> VaultDate.plusYears(purchaseDay, explicitWarrantyYears)
+            explicitWarrantyMonths != null -> VaultDate.plusMonths(purchaseDay, explicitWarrantyMonths)
             policy.warrantyMonths > 0 -> VaultDate.plusMonths(purchaseDay, policy.warrantyMonths)
             else -> null
         }
-        val warrantyVerified = explicitWarrantyDay != null || explicitWarrantyYears != null
+        val warrantyVerified = explicitWarrantyDay != null || explicitWarrantyYears != null || explicitWarrantyMonths != null
 
         val serialRegex = Regex("""(?i)(?:S/N|SN|Serial|IMEI)\s*[:#\-]?\s*([A-Z0-9\-]{6,22})""")
         val serialNumber = serialRegex.find(combined)?.groupValues?.getOrNull(1).orEmpty()
@@ -217,11 +219,18 @@ object StorePolicyKnowledgeBase {
             "subtotal", "sub-total", "sales tax", "grand total", "thank you",
             "purchase date", "return by", "return before", "return deadline", "warranty",
         )
+        val addressWordRegex = Regex("""\b(?:ave|avenue|st|street|blvd|boulevard|rd|road|dr|drive|ln|lane|hwy|highway|pkwy|parkway|suite|ste|plaza|sq|square|mall|ny|ca|tx|fl|wa|il|uk)\b""", RegexOption.IGNORE_CASE)
+        val streetNumberRegex = Regex("""^\d{2,5}\s+[A-Za-z]""")
+        val zipOrPhoneRegex = Regex("""\b\d{5}(?:-\d{4})?\b|\(\d{3}\)\s*\d{3}[\s\-]\d{4}""")
         val itemTitle = lines.firstOrNull { line ->
             val lower = line.lowercase(Locale.US)
+            val looksLikeAddress = streetNumberRegex.containsMatchIn(line) ||
+                zipOrPhoneRegex.containsMatchIn(line) ||
+                (line.contains(',') && addressWordRegex.containsMatchIn(line))
             (detectedStore.isBlank() || !lower.contains(detectedStore.lowercase(Locale.US))) &&
                 metadataPrefixes.none { lower.startsWith(it) } &&
                 metadataContains.none { lower.contains(it) } &&
+                !looksLikeAddress &&
                 !lower.startsWith("http") &&
                 !Regex("""^[$€£₫]?\s*[\d,.\s]+$""").matches(line) &&
                 line.count { it.isLetter() } >= 4 &&
@@ -299,8 +308,17 @@ object StorePolicyKnowledgeBase {
         return extractEpochDay(text)?.takeIf { it <= today }
     }
 
+    fun extractDateEpochDay(text: String): Long? = extractEpochDay(text)
+
+    fun extractSerialToken(text: String): String {
+        val serialRegex = Regex("""(?i)(?:S/N|SN|Serial(?:\s*(?:No\.?|Number))?|IMEI)\s*[:#\-]?\s*([A-Z0-9\-]{4,24})""")
+        serialRegex.find(text)?.groupValues?.getOrNull(1)?.let { return it.trim() }
+        val stripped = text.replace(Regex("""(?i)^(?:S/N|SN|Serial(?:\s*(?:No\.?|Number))?|IMEI)\s*[:#\-]?\s*"""), "").trim()
+        return stripped
+    }
+
     private fun extractEpochDay(text: String): Long? {
-        val isoRegex = Regex("""\b((?:19|20)\d{2})-(\d{1,2})-(\d{1,2})\b""")
+        val isoRegex = Regex("""\b((?:19|20)\d{2})\s*[-–]\s*(\d{1,2})\s*[-–]\s*(\d{1,2})\b""")
         isoRegex.find(text)?.let { m ->
             val y = m.groupValues[1].toIntOrNull() ?: return@let
             val mo = m.groupValues[2].toIntOrNull() ?: return@let
@@ -309,7 +327,7 @@ object StorePolicyKnowledgeBase {
                 VaultDate.parseIsoToEpochDay("$y-$mo-$d")?.let { return it }
             }
         }
-        val slashRegex = Regex("""\b(\d{1,2})[/\-](\d{1,2})[/\-]((?:19|20)\d{2}|\d{2})\b""")
+        val slashRegex = Regex("""\b(\d{1,2})\s*[/\-–]\s*(\d{1,2})\s*[/\-–]\s*((?:19|20)\d{2}|\d{2})\b""")
         slashRegex.find(text)?.let { m ->
             val a = m.groupValues[1].toIntOrNull() ?: return@let
             val b = m.groupValues[2].toIntOrNull() ?: return@let
@@ -320,9 +338,23 @@ object StorePolicyKnowledgeBase {
                 VaultDate.parseIsoToEpochDay("$year-$month-$day")?.let { return it }
             }
         }
-        val namedMonthRegex = Regex("""\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2}),?\s+((?:19|20)\d{2})\b""", RegexOption.IGNORE_CASE)
+        val namedMonthRegex = Regex("""\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),?\s+((?:19|20)\d{2})\b""", RegexOption.IGNORE_CASE)
         namedMonthRegex.find(text)?.let { m ->
             val candidate = "${m.groupValues[1].take(3)} ${m.groupValues[2]} ${m.groupValues[3]}"
+            val sdf = SimpleDateFormat("MMM d yyyy", Locale.US).apply { isLenient = false }
+            runCatching {
+                val date = sdf.parse(candidate) ?: return@let
+                val cal = Calendar.getInstance().apply { time = date }
+                return VaultDate.toEpochDay(
+                    cal.get(Calendar.YEAR),
+                    cal.get(Calendar.MONTH) + 1,
+                    cal.get(Calendar.DAY_OF_MONTH),
+                )
+            }
+        }
+        val dayFirstMonthRegex = Regex("""\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?,?\s+((?:19|20)\d{2})\b""", RegexOption.IGNORE_CASE)
+        dayFirstMonthRegex.find(text)?.let { m ->
+            val candidate = "${m.groupValues[2].take(3)} ${m.groupValues[1]} ${m.groupValues[3]}"
             val sdf = SimpleDateFormat("MMM d yyyy", Locale.US).apply { isLenient = false }
             runCatching {
                 val date = sdf.parse(candidate) ?: return@let
@@ -351,7 +383,7 @@ object StorePolicyKnowledgeBase {
         for (line in text.lines()) {
             val lower = line.lowercase(Locale.US)
             if (keywords.any { it in lower }) {
-                val num = Regex("""\b(\d{1,3})\s*(?:day|days|d)\b""", RegexOption.IGNORE_CASE)
+                val num = Regex("""\b(\d{1,3})[\s\-]*(?:day|days|d)\b""", RegexOption.IGNORE_CASE)
                     .find(line)?.groupValues?.getOrNull(1)?.toIntOrNull()
                 if (num != null && num in 1..365) return num
             }
@@ -363,9 +395,21 @@ object StorePolicyKnowledgeBase {
         for (line in text.lines()) {
             val lower = line.lowercase(Locale.US)
             if (keywords.any { it in lower }) {
-                val num = Regex("""\b(\d{1,2})\s*(?:year|yr|years|yrs)\b""", RegexOption.IGNORE_CASE)
+                val num = Regex("""\b(\d{1,2})[\s\-]*(?:year|yr|years|yrs)\b""", RegexOption.IGNORE_CASE)
                     .find(line)?.groupValues?.getOrNull(1)?.toIntOrNull()
                 if (num != null && num in 1..10) return num
+            }
+        }
+        return null
+    }
+
+    private fun extractKeywordMonths(text: String, keywords: List<String>): Int? {
+        for (line in text.lines()) {
+            val lower = line.lowercase(Locale.US)
+            if (keywords.any { it in lower }) {
+                val num = Regex("""\b(\d{1,3})[\s\-]*(?:month|months|mo)\b""", RegexOption.IGNORE_CASE)
+                    .find(line)?.groupValues?.getOrNull(1)?.toIntOrNull()
+                if (num != null && num in 1..120) return num
             }
         }
         return null
