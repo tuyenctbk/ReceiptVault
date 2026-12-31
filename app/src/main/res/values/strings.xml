@@ -327,4 +327,16 @@
     <string name="billing_offline_short">offline</string>
     <string name="claim_fallback_serial_line">\n• Serial / IMEI: %1$s</string>
     <string name="claim_fallback_draft">Subject: Warranty Support Request — %1$s (%2$s)\n\nHello %2$s Customer Support,\n\nI am writing to request warranty assistance for the following purchase:\n• Item: %1$s\n• Purchase Date: %3$s\n• Total Paid: %4$s%5$s\n\nIssue Description:\n%6$s\n\nI have my proof of purchase ready to attach. Please let me know the next steps for a warranty repair, replacement, or refund.\n\nThank you,\n[Your Name]</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Update Available</string>
+    <string name="in_app_update_available_desc">A newer version is ready on Google Play.</string>
+    <string name="in_app_update_btn_update">Update Now</string>
+    <string name="in_app_update_downloading">Downloading update…</string>
+    <string name="in_app_update_downloading_progress">Downloading update (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Update Ready to Install</string>
+    <string name="in_app_update_ready_desc">Restart the app to complete the update.</string>
+    <string name="in_app_update_btn_restart">Restart</string>
+    <string name="in_app_update_btn_dismiss">Dismiss</string>
+    <string name="in_app_update_installing">Installing update…</string>
 </resources>

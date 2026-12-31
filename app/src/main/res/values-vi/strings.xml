@@ -316,4 +316,16 @@
     <string name="billing_offline_short">ngoại tuyến</string>
     <string name="claim_fallback_serial_line">\n• Số sê-ri / IMEI: %1$s</string>
     <string name="claim_fallback_draft">Tiêu đề: Yêu cầu hỗ trợ bảo hành — %1$s (%2$s)\n\nKính gửi bộ phận CSKH %2$s,\n\nTôi viết thư này để yêu cầu hỗ trợ bảo hành cho đơn mua sau:\n• Sản phẩm: %1$s\n• Ngày mua: %3$s\n• Tổng thanh toán: %4$s%5$s\n\nMô tả sự cố:\n%6$s\n\nTôi đã sẵn sàng đính kèm hóa đơn mua hàng. Vui lòng hướng dẫn các bước tiếp theo để sửa chữa, đổi mới hoặc hoàn tiền theo bảo hành.\n\nXin cảm ơn,\n[Tên của bạn]</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Có bản cập nhật mới</string>
+    <string name="in_app_update_available_desc">Phiên bản mới hơn đã sẵn sàng trên Google Play.</string>
+    <string name="in_app_update_btn_update">Cập nhật ngay</string>
+    <string name="in_app_update_downloading">Đang tải bản cập nhật…</string>
+    <string name="in_app_update_downloading_progress">Đang tải bản cập nhật (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Bản cập nhật đã sẵn sàng cài đặt</string>
+    <string name="in_app_update_ready_desc">Khởi động lại ứng dụng để hoàn tất cập nhật.</string>
+    <string name="in_app_update_btn_restart">Khởi động lại</string>
+    <string name="in_app_update_btn_dismiss">Đóng</string>
+    <string name="in_app_update_installing">Đang cài đặt bản cập nhật…</string>
 </resources>

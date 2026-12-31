@@ -316,4 +316,16 @@
     <string name="billing_offline_short">دون اتصال</string>
     <string name="claim_fallback_serial_line">\n• الرقم التسلسلي / IMEI: %1$s</string>
     <string name="claim_fallback_draft">الموضوع: طلب دعم الضمان — %1$s (%2$s)\n\nمرحباً فريق دعم عملاء %2$s،\n\nأكتب إليكم لطلب مساعدة الضمان للمنتج التالي:\n• المنتج: %1$s\n• تاريخ الشراء: %3$s\n• المبلغ المدفوع: %4$s%5$s\n\nوصف المشكلة:\n%6$s\n\nلدي إثبات الشراء جاهز للإرفاق. يرجى إعلامي بالخطوات التالية للإصلاح أو الاستبدال أو الاسترداد.\n\nشكراً لكم،\n[اسمك]</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">تحديث متاح</string>
+    <string name="in_app_update_available_desc">يتوفر إصدار أحدث على Google Play.</string>
+    <string name="in_app_update_btn_update">تحديث الآن</string>
+    <string name="in_app_update_downloading">جارٍ تنزيل التحديث…</string>
+    <string name="in_app_update_downloading_progress">جارٍ تنزيل التحديث (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">التحديث جاهز للتثبيت</string>
+    <string name="in_app_update_ready_desc">أعد تشغيل التطبيق لإكمال التحديث.</string>
+    <string name="in_app_update_btn_restart">إعادة التشغيل</string>
+    <string name="in_app_update_btn_dismiss">تجاهل</string>
+    <string name="in_app_update_installing">جارٍ تثبيت التحديث…</string>
 </resources>

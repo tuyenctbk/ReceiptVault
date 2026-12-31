@@ -316,4 +316,16 @@
     <string name="billing_offline_short">ออฟไลน์</string>
     <string name="claim_fallback_serial_line">\n• หมายเลขซีเรียล / IMEI: %1$s</string>
     <string name="claim_fallback_draft">เรื่อง: ขอรับบริการเคลมประกัน — %1$s (%2$s)\n\nเรียน ฝ่ายบริการลูกค้า %2$s\n\nข้าพเจ้าขอติดต่อเพื่อขอรับความช่วยเหลือด้านการรับประกันสำหรับสินค้าต่อไปนี้:\n• สินค้า: %1$s\n• วันที่ซื้อ: %3$s\n• ยอดชำระ: %4$s%5$s\n\nรายละเอียดปัญหา:\n%6$s\n\nข้าพเจ้ามีหลักฐานการซื้อพร้อมแนบส่ง โปรดแจ้งขั้นตอนถัดไปสำหรับการซ่อม เปลี่ยนสินค้า หรือคืนเงิน\n\nขอขอบคุณ\n[ชื่อของคุณ]</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">มีอัปเดตใหม่</string>
+    <string name="in_app_update_available_desc">เวอร์ชันใหม่พร้อมให้ดาวน์โหลดบน Google Play แล้ว</string>
+    <string name="in_app_update_btn_update">อัปเดตเลย</string>
+    <string name="in_app_update_downloading">กำลังดาวน์โหลดอัปเดต…</string>
+    <string name="in_app_update_downloading_progress">กำลังดาวน์โหลดอัปเดต (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">อัปเดตพร้อมติดตั้งแล้ว</string>
+    <string name="in_app_update_ready_desc">รีสตาร์ทแอปเพื่อติดตั้งการอัปเดตให้เสร็จสมบูรณ์</string>
+    <string name="in_app_update_btn_restart">รีสตาร์ท</string>
+    <string name="in_app_update_btn_dismiss">ปิด</string>
+    <string name="in_app_update_installing">กำลังติดตั้งอัปเดต…</string>
 </resources>

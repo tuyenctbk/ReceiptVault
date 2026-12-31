@@ -306,4 +306,16 @@
     <string name="billing_offline_short">offline</string>
     <string name="claim_fallback_serial_line">\n• Seriale / IMEI: %1$s</string>
     <string name="claim_fallback_draft">Oggetto: Richiesta assistenza in garanzia — %1$s (%2$s)\n\nGentile servizio clienti %2$s,\n\nscrivo per richiedere assistenza in garanzia per il seguente acquisto:\n• Articolo: %1$s\n• Data di acquisto: %3$s\n• Totale pagato: %4$s%5$s\n\nDescrizione del problema:\n%6$s\n\nHo pronta la prova d\'acquisto da allegare. Vi prego di indicarmi i prossimi passi per riparazione, sostituzione o rimborso.\n\nGrazie,\n[Il tuo nome]</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Aggiornamento disponibile</string>
+    <string name="in_app_update_available_desc">Una nuova versione è disponibile su Google Play.</string>
+    <string name="in_app_update_btn_update">Aggiorna ora</string>
+    <string name="in_app_update_downloading">Download dell\'aggiornamento…</string>
+    <string name="in_app_update_downloading_progress">Download dell\'aggiornamento (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Aggiornamento pronto per l\'installazione</string>
+    <string name="in_app_update_ready_desc">Riavvia l\'app per completare l\'aggiornamento.</string>
+    <string name="in_app_update_btn_restart">Riavvia</string>
+    <string name="in_app_update_btn_dismiss">Chiudi</string>
+    <string name="in_app_update_installing">Installazione aggiornamento…</string>
 </resources>

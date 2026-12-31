@@ -316,4 +316,16 @@
     <string name="billing_offline_short">ऑफ़लाइन</string>
     <string name="claim_fallback_serial_line">\n• सीरियल / IMEI: %1$s</string>
     <string name="claim_fallback_draft">विषय: वारंटी सहायता अनुरोध — %1$s (%2$s)\n\nनमस्ते %2$s ग्राहक सहायता,\n\nमैं निम्नलिखित खरीदारी के लिए वारंटी सहायता का अनुरोध कर रहा/रही हूँ:\n• उत्पाद: %1$s\n• खरीद तिथि: %3$s\n• कुल भुगतान: %4$s%5$s\n\nसमस्या का विवरण:\n%6$s\n\nमेरे पास खरीद का प्रमाण संलग्न करने के लिए तैयार है। कृपया मरम्मत, प्रतिस्थापन या रिफंड के अगले चरण बताएं।\n\nधन्यवाद,\n[आपका नाम]</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">अपडेट उपलब्ध है</string>
+    <string name="in_app_update_available_desc">Google Play पर एक नया संस्करण तैयार है।</string>
+    <string name="in_app_update_btn_update">अभी अपडेट करें</string>
+    <string name="in_app_update_downloading">अपडेट डाउनलोड हो रहा है…</string>
+    <string name="in_app_update_downloading_progress">अपडेट डाउनलोड हो रहा है (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">अपडेट इंस्टॉल के लिए तैयार है</string>
+    <string name="in_app_update_ready_desc">अपडेट पूरा करने के लिए ऐप को पुनः प्रारंभ करें।</string>
+    <string name="in_app_update_btn_restart">रीस्टार्ट करें</string>
+    <string name="in_app_update_btn_dismiss">खारिज करें</string>
+    <string name="in_app_update_installing">अपडेट इंस्टॉल हो रहा है…</string>
 </resources>

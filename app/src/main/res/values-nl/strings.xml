@@ -316,4 +316,16 @@
     <string name="billing_offline_short">offline</string>
     <string name="claim_fallback_serial_line">\n• Serienummer / IMEI: %1$s</string>
     <string name="claim_fallback_draft">Onderwerp: Garantieverzoek — %1$s (%2$s)\n\nHallo klantenservice van %2$s,\n\nIk neem contact op voor garantieondersteuning bij de volgende aankoop:\n• Artikel: %1$s\n• Aankoopdatum: %3$s\n• Betaald bedrag: %4$s%5$s\n\nOmschrijving van het probleem:\n%6$s\n\nIk heb mijn aankoopbewijs bij de hand om mee te sturen. Kunt u aangeven wat de vervolgstappen zijn voor reparatie, vervanging of terugbetaling?\n\nMet vriendelijke groet,\n[Uw naam]</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Update beschikbaar</string>
+    <string name="in_app_update_available_desc">Er staat een nieuwere versie klaar op Google Play.</string>
+    <string name="in_app_update_btn_update">Nu updaten</string>
+    <string name="in_app_update_downloading">Update downloaden…</string>
+    <string name="in_app_update_downloading_progress">Update downloaden (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Update klaar om te installeren</string>
+    <string name="in_app_update_ready_desc">Start de app opnieuw om de update te voltooien.</string>
+    <string name="in_app_update_btn_restart">Herstarten</string>
+    <string name="in_app_update_btn_dismiss">Sluiten</string>
+    <string name="in_app_update_installing">Update installeren…</string>
 </resources>

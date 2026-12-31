@@ -1,5 +1,9 @@
 package com.example
 
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.update.InAppUpdateController
+import com.example.update.InAppUpdateHost
+
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -140,6 +144,14 @@ private data class NavDestinationItem(
 )
 
 class MainActivity : ComponentActivity() {
+    private lateinit var inAppUpdateController: InAppUpdateController
+
+    private val inAppUpdateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        inAppUpdateController.handleActivityResult(result.resultCode)
+    }
+
     private var incomingShareIntent by mutableStateOf<Intent?>(null)
     private val vaultViewModel: VaultViewModel by viewModels()
     private val supportBillingViewModel: SupportBillingViewModel by viewModels()
@@ -148,6 +160,10 @@ class MainActivity : ComponentActivity() {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
 
+        inAppUpdateController = InAppUpdateController(this).also {
+            it.attach(inAppUpdateLauncher)
+        }
+        inAppUpdateController.checkForUpdates(manual = false, autoLaunchFlow = true)
         // Hold native SplashScreen briefly until DataStore emits onboardingCompleted state
         splashScreen.setKeepOnScreenCondition {
             vaultViewModel.onboardingCompleted.value == null
@@ -165,6 +181,8 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
         setContent {
+            InAppUpdateHost(controller = inAppUpdateController) {
+
             val settings by vaultViewModel.settingsState.collectAsStateWithLifecycle()
             var showBrandSplash by rememberSaveable { mutableStateOf(true) }
 
@@ -187,16 +205,20 @@ class MainActivity : ComponentActivity() {
                     showBrandSplash = showBrandSplash,
                 )
             }
+        
+            }
         }
     }
 
     override fun onResume() {
         super.onResume()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.resumeStalledUpdateIfNeeded()
         vaultViewModel.refreshClock()
     }
 
     override fun onDestroy() {
         supportBillingViewModel.unbindActivity(this)
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onDestroy()
         super.onDestroy()
     }
 
@@ -204,6 +226,16 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         incomingShareIntent = intent
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStart()
+    }
+
+    override fun onStop() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStop()
+        super.onStop()
     }
 }
 

@@ -316,4 +316,16 @@
     <string name="billing_offline_short">offline</string>
     <string name="claim_fallback_serial_line">\n• Numer seryjny / IMEI: %1$s</string>
     <string name="claim_fallback_draft">Temat: Zgłoszenie gwarancyjne — %1$s (%2$s)\n\nDzień dobry, Dziale Obsługi %2$s,\n\nZwracam się z prośbą o pomoc gwarancyjną dotyczącą poniższego zakupu:\n• Produkt: %1$s\n• Data zakupu: %3$s\n• Kwota: %4$s%5$s\n\nOpis usterki:\n%6$s\n\nPosiadam dowód zakupu gotowy do załączenia. Proszę o informację o dalszych krokach w celu naprawy, wymiany lub zwrotu środków.\n\nPozdrawiam,\n[Twoje imię]</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Dostępna aktualizacja</string>
+    <string name="in_app_update_available_desc">Nowsza wersja jest gotowa w Google Play.</string>
+    <string name="in_app_update_btn_update">Aktualizuj teraz</string>
+    <string name="in_app_update_downloading">Pobieranie aktualizacji…</string>
+    <string name="in_app_update_downloading_progress">Pobieranie aktualizacji (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Aktualizacja gotowa do instalacji</string>
+    <string name="in_app_update_ready_desc">Uruchom ponownie aplikację, aby ukończyć aktualizację.</string>
+    <string name="in_app_update_btn_restart">Uruchom ponownie</string>
+    <string name="in_app_update_btn_dismiss">Zamknij</string>
+    <string name="in_app_update_installing">Instalowanie aktualizacji…</string>
 </resources>

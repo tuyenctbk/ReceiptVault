@@ -306,4 +306,16 @@
     <string name="billing_offline_short">offline</string>
     <string name="claim_fallback_serial_line">\n• Série / IMEI: %1$s</string>
     <string name="claim_fallback_draft">Assunto: Solicitação de suporte de garantia — %1$s (%2$s)\n\nOlá suporte da %2$s,\n\nEscrevo para solicitar assistência de garantia para a seguinte compra:\n• Item: %1$s\n• Data da compra: %3$s\n• Total pago: %4$s%5$s\n\nDescrição do problema:\n%6$s\n\nTenho o comprovante de compra pronto para anexar. Por favor, informem os próximos passos para reparo, troca ou reembolso.\n\nObrigado,\n[Seu nome]</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Atualização disponível</string>
+    <string name="in_app_update_available_desc">Uma nova versão está pronta no Google Play.</string>
+    <string name="in_app_update_btn_update">Atualizar agora</string>
+    <string name="in_app_update_downloading">Baixando atualização…</string>
+    <string name="in_app_update_downloading_progress">Baixando atualização (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Atualização pronta para instalar</string>
+    <string name="in_app_update_ready_desc">Reinicie o aplicativo para concluir a atualização.</string>
+    <string name="in_app_update_btn_restart">Reiniciar</string>
+    <string name="in_app_update_btn_dismiss">Fechar</string>
+    <string name="in_app_update_installing">Instalando atualização…</string>
 </resources>

@@ -316,4 +316,16 @@
     <string name="billing_offline_short">офлайн</string>
     <string name="claim_fallback_serial_line">\n• Серийный номер / IMEI: %1$s</string>
     <string name="claim_fallback_draft">Тема: Обращение по гарантии — %1$s (%2$s)\n\nЗдравствуйте, служба поддержки %2$s,\n\nПрошу оказать гарантийную поддержку по следующей покупке:\n• Товар: %1$s\n• Дата покупки: %3$s\n• Сумма оплаты: %4$s%5$s\n\nОписание проблемы:\n%6$s\n\nЧек о покупке готов приложить. Сообщите, пожалуйста, дальнейшие шаги для ремонта, замены или возврата средств.\n\nСпасибо,\n[Ваше имя]</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Доступно обновление</string>
+    <string name="in_app_update_available_desc">Новая версия доступна в Google Play.</string>
+    <string name="in_app_update_btn_update">Обновить сейчас</string>
+    <string name="in_app_update_downloading">Загрузка обновления…</string>
+    <string name="in_app_update_downloading_progress">Загрузка обновления (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Обновление готово к установке</string>
+    <string name="in_app_update_ready_desc">Перезапустите приложение, чтобы завершить обновление.</string>
+    <string name="in_app_update_btn_restart">Перезапустить</string>
+    <string name="in_app_update_btn_dismiss">Закрыть</string>
+    <string name="in_app_update_installing">Установка обновления…</string>
 </resources>

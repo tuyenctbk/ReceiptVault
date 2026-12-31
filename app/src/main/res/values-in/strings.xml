@@ -316,4 +316,16 @@
     <string name="billing_offline_short">offline</string>
     <string name="claim_fallback_serial_line">\n• Nomor Seri / IMEI: %1$s</string>
     <string name="claim_fallback_draft">Subjek: Permintaan Dukungan Garansi — %1$s (%2$s)\n\nHalo Layanan Pelanggan %2$s,\n\nSaya mengajukan permohonan bantuan garansi untuk pembelian berikut:\n• Produk: %1$s\n• Tanggal Pembelian: %3$s\n• Total Bayar: %4$s%5$s\n\nDeskripsi Masalah:\n%6$s\n\nBukti pembelian saya siap dilampirkan. Mohon informasikan langkah selanjutnya untuk perbaikan, penggantian, atau pengembalian dana.\n\nTerima kasih,\n[Nama Anda]</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Pembaruan Tersedia</string>
+    <string name="in_app_update_available_desc">Versi terbaru sudah tersedia di Google Play.</string>
+    <string name="in_app_update_btn_update">Perbarui Sekarang</string>
+    <string name="in_app_update_downloading">Mengunduh pembaruan…</string>
+    <string name="in_app_update_downloading_progress">Mengunduh pembaruan (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Pembaruan Siap Dipasang</string>
+    <string name="in_app_update_ready_desc">Mulai ulang aplikasi untuk menyelesaikan pembaruan.</string>
+    <string name="in_app_update_btn_restart">Mulai Ulang</string>
+    <string name="in_app_update_btn_dismiss">Tutup</string>
+    <string name="in_app_update_installing">Memasang pembaruan…</string>
 </resources>

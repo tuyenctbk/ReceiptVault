@@ -316,4 +316,16 @@
     <string name="billing_offline_short">çevrimdışı</string>
     <string name="claim_fallback_serial_line">\n• Seri No / IMEI: %1$s</string>
     <string name="claim_fallback_draft">Konu: Garanti Destek Talebi — %1$s (%2$s)\n\nMerhaba %2$s Müşteri Hizmetleri,\n\nAşağıdaki alışverişim için garanti desteği talep ediyorum:\n• Ürün: %1$s\n• Satın Alma Tarihi: %3$s\n• Ödenen Tutar: %4$s%5$s\n\nSorun Açıklaması:\n%6$s\n\nSatın alma belgem eklemeye hazırdır. Garanti kapsamında onarım, değişim veya iade için sonraki adımları paylaşmanızı rica ederim.\n\nTeşekkürler,\n[Adınız]</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Güncelleme Mevcut</string>
+    <string name="in_app_update_available_desc">Daha yeni bir sürüm Google Play\'de hazır.</string>
+    <string name="in_app_update_btn_update">Şimdi Güncelle</string>
+    <string name="in_app_update_downloading">Güncelleme indiriliyor…</string>
+    <string name="in_app_update_downloading_progress">Güncelleme indiriliyor (%%%1$d)…</string>
+    <string name="in_app_update_ready_title">Güncelleme Yüklemeye Hazır</string>
+    <string name="in_app_update_ready_desc">Güncellemeyi tamamlamak için uygulamayı yeniden başlatın.</string>
+    <string name="in_app_update_btn_restart">Yeniden Başlat</string>
+    <string name="in_app_update_btn_dismiss">Kapat</string>
+    <string name="in_app_update_installing">Güncelleme yükleniyor…</string>
 </resources>
