@@ -192,25 +192,12 @@
     <string name="support_hero_title">Indie &amp; Ad-Free</string>
     <string name="support_hero_sub">Private, offline-first, zero paywalls.</string>
     <string name="support_vault_stats">%1$d receipts • %2$d saves</string>
-    <string name="support_btn_paypal">Donate via PayPal</string>
-    <string name="support_btn_kofi">Support on Ko-fi</string>
-    <string name="support_paypal_title">PayPal &amp; QR</string>
-    <string name="support_paypal_sub">Tap or scan to tip directly.</string>
-    <string name="support_any_amount">Custom</string>
-    <string name="support_custom_amount_label">Amount (USD)</string>
-    <string name="support_open_paypal">Open PayPal</string>
-    <string name="support_kofi_title">Ko-fi Tip Jar</string>
-    <string name="support_kofi_sub">Quick tip, no account needed.</string>
-    <string name="support_open_kofi">Open Ko-fi</string>
     <string name="support_play_title">Google Play Tip</string>
     <string name="support_play_sub">One-time in-app support.</string>
     <string name="support_play_checking">Checking Play Billing...</string>
     <string name="support_play_verified">Tip verified — Supporter unlocked!</string>
     <string name="support_badge_enabled">Supporter Badge Active</string>
     <string name="support_badge_thanks">Thank you for backing ReceiptVault!</string>
-    <string name="support_honor_title">Tipped via PayPal or Ko-fi?</string>
-    <string name="support_honor_sub">Unlock your Supporter badge.</string>
-    <string name="support_activate_badge">Activate Badge</string>
     <string name="support_home_banner_title">Finding ReceiptVault useful?</string>
     <string name="support_home_banner_sub">Support ad-free indie development.</string>
     <string name="support_milestone_title">%1$d receipts protected!</string>
@@ -279,11 +266,7 @@
     <string name="calendar_warranty_title">Warranty ends: %1$s (%2$s)</string>
 
     <!-- Engines, Policies, Billing & Localized Claim Fallback -->
-    <string name="brand_paypal" translatable="false">PayPal</string>
-    <string name="brand_kofi" translatable="false">Ko-fi</string>
     <string name="brand_google_play" translatable="false">Google Play</string>
-    <string name="brand_paypal_kofi" translatable="false">PayPal / Ko-fi</string>
-    <string name="support_tier_usd" translatable="false">$%1$s</string>
     <string name="support_product_price" translatable="false">%1$s • %2$s</string>
     <string name="filter_with_count" translatable="false">%1$s (%2$d)</string>
     <string name="detail_date_truth" translatable="false">%1$s (%2$s)</string>
@@ -312,11 +295,11 @@
     <string name="ai_error_quota">AI quota temporarily exhausted</string>
     <string name="ai_error_unavailable">AI extraction unavailable</string>
     <string name="ai_error_simulated_quota">Simulated API quota limit — queued offline for retry</string>
-    <string name="billing_session_required">Google Play Billing requires an active screen session. PayPal &amp; Ko-fi remain available.</string>
-    <string name="billing_unavailable_device">Google Play Billing is unavailable on this device. PayPal &amp; Ko-fi remain available.</string>
-    <string name="billing_store_offline">Google Play Store is currently offline. PayPal &amp; Ko-fi remain available.</string>
+    <string name="billing_session_required">Google Play Billing requires an active screen session.</string>
+    <string name="billing_unavailable_device">Google Play Billing is unavailable on this device.</string>
+    <string name="billing_store_offline">Google Play Store is currently offline.</string>
     <string name="billing_not_configured">Google Play Billing is unavailable for this build (%1$s).</string>
-    <string name="billing_products_unpublished">Play Store tip items are not available yet. PayPal &amp; Ko-fi remain available.</string>
+    <string name="billing_products_unpublished">Play Store tip items are not available yet.</string>
     <string name="billing_load_tiers_failed">Unable to load Play Store tip tiers (%1$s).</string>
     <string name="billing_reconnecting">Reconnecting to Google Play Billing…</string>
     <string name="billing_keep_foreground">Please keep the app in the foreground to complete Google Play Billing.</string>

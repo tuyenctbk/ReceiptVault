@@ -635,10 +635,6 @@ private fun ReceiptVaultMainScaffold(
                                 onEnsureBillingSession = supportBillingViewModel::ensureActiveSession,
                                 onLaunchPlayTip = supportBillingViewModel::launchTipPurchase,
                                 onRetryBilling = supportBillingViewModel::reconnect,
-                                onConfirmSupporter = viewModel::unlockSupporter,
-                                onFeedbackMessage = { msg ->
-                                    scope.launch { snackbarHostState.showSnackbar(msg) }
-                                },
                             )
                         }
 

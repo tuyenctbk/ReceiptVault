@@ -9,7 +9,6 @@ import com.example.data.DonationEngagementState
 import com.example.data.PostOpDonationTrigger
 import com.example.data.ReceiptCategory
 import com.example.data.StorePolicyKnowledgeBase
-import com.example.util.DonationChannels
 import com.example.util.VaultDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -88,22 +87,6 @@ class ExampleUnitTest {
             PostOpDonationTrigger.None,
             DonationEngagementManager.evaluatePostOperationTrigger(supporter, nowMillis = install + 30 * dayMs),
         )
-    }
-
-    @Test
-    fun `paypal and kofi donation url builders handle presets custom decimals and edge cases`() {
-        assertEquals("https://paypal.me/receiptvault/3USD", DonationChannels.buildPayPalUrl("3"))
-        assertEquals("https://paypal.me/receiptvault/5USD", DonationChannels.buildPayPalUrl("5"))
-        assertEquals("https://paypal.me/receiptvault/10USD", DonationChannels.buildPayPalUrl("10"))
-        assertEquals("https://paypal.me/receiptvault/12.50USD", DonationChannels.buildPayPalUrl("12.5"))
-        assertEquals("https://paypal.me/receiptvault/4.25USD", DonationChannels.buildPayPalUrl("4,25"))
-        assertEquals("https://paypal.me/receiptvault/9USD", DonationChannels.buildPayPalUrl("$9.00"))
-        assertEquals("https://paypal.me/receiptvault", DonationChannels.buildPayPalUrl(""))
-        assertEquals("https://paypal.me/receiptvault", DonationChannels.buildPayPalUrl("0"))
-        assertEquals("https://paypal.me/receiptvault", DonationChannels.buildPayPalUrl("-5"))
-        assertEquals("https://paypal.me/receiptvault", DonationChannels.buildPayPalUrl("abc"))
-        assertNull(DonationChannels.sanitizeAmount("999999"))
-        assertEquals("https://ko-fi.com/receiptvault", DonationChannels.buildKoFiUrl())
     }
 
     @Test
